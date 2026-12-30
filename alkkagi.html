@@ -1,0 +1,1792 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>알까기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gothic+A1:wght@400;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<style>
+/* ===== 알까기 테마: 기원(바둑 클럽) — 호두나무 탁자, 비자나무 판, 놋쇠 ===== */
+:root{
+  --bg:#1d1713;--panel:#2a211b;--panel2:#352a22;--field:#16110e;--line:#4a3a2e;
+  --text:#f5ecdc;--muted:#b8a690;
+  --accent:#f2b544;--accent-ink:#1d1409;--hl:#f2b544;--hl-ink:#1d1409;
+  --danger:#ff6a55;--ok:#7fd38a;--ok-ink:#0f2214;--paper:#f5ecdc;--ink:#1b1511;
+  --display:"Black Han Sans","Gothic A1",sans-serif;--dw:400;
+  --body:"Gothic A1","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --r:6px;--r2:10px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--body);font-size:15px;line-height:1.55;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;min-height:100dvh;
+  background-image:radial-gradient(ellipse 70% 50% at 50% 0,rgba(255,214,150,.10),transparent 70%),
+    repeating-linear-gradient(92deg,rgba(255,255,255,.012) 0 3px,transparent 3px 9px),
+    repeating-linear-gradient(88deg,rgba(0,0,0,.05) 0 2px,transparent 2px 13px);
+  background-attachment:fixed}
+#app{position:relative;max-width:1400px;margin:0 auto;padding:14px}
+h1,h2,h3{margin:0 0 10px;font-family:var(--display);font-weight:var(--dw);line-height:1.2}
+h3{font-size:19px}
+:focus-visible{outline:2px solid var(--hl);outline-offset:2px}
+button{font:inherit;font-weight:700;color:var(--text);background:var(--panel2);border:1.5px solid var(--line);border-radius:var(--r);padding:11px 16px;cursor:pointer;transition:background-color .15s,border-color .15s,transform .05s}
+button:hover{border-color:var(--hl)}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.35;cursor:not-allowed}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:800}
+.btn-primary:hover{border-color:var(--accent);filter:brightness(1.08)}
+.btn-danger{border-color:var(--danger);color:var(--danger);background:transparent}
+.wide{width:100%}
+.small-btn{padding:6px 10px;font-size:13px}
+.small-btn.off{opacity:.5}
+input,select{font:inherit;color:var(--text);background:var(--field);border:1.5px solid var(--line);border-radius:var(--r);padding:11px 12px;width:100%}
+input:focus,select:focus{outline:none;border-color:var(--hl)}
+.card{position:relative;background:var(--panel);border:1.5px solid var(--line);border-radius:var(--r2);padding:16px;margin-bottom:12px;box-shadow:0 8px 22px rgba(0,0,0,.25)}
+.center{text-align:center}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.label{font-size:13px;font-weight:700;color:var(--muted);margin-bottom:4px}
+.field{display:block;margin-bottom:12px}
+.field>span{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:5px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.row>button{flex:1;min-width:110px}
+.error{color:var(--danger);font-size:14px;font-weight:700;margin-top:10px;min-height:1em}
+.hidden{display:none!important}
+.kicker{font-size:14px;font-weight:700;color:var(--hl)}
+/* 첫 화면 */
+.home{max-width:440px;margin:3vh auto 0}
+.home .logo{width:96px;height:96px}
+.home h1{font-size:56px;margin:4px 0 2px;letter-spacing:1px}
+.home p{margin:0 0 20px;font-size:14px}
+.divider{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px;margin:16px 0}
+.divider:before,.divider:after{content:"";flex:1;height:1.5px;background:var(--line)}
+#j-code{font-family:var(--display);font-weight:var(--dw);letter-spacing:8px;font-size:24px;text-align:center;color:var(--hl);text-transform:uppercase}
+.back-home{display:inline-block;font-size:13px;font-weight:700;color:var(--muted);text-decoration:none;margin-bottom:14px}
+.back-home:hover{color:var(--hl)}
+/* 상단 */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1.5px solid var(--line)}
+.brand{font-family:var(--display);font-weight:var(--dw);font-size:22px;display:flex;align-items:center;gap:8px}
+.brand svg{width:30px;height:30px;flex:none}
+.tag{font-family:var(--body);font-size:12px;font-weight:800;background:var(--hl);color:var(--hl-ink);padding:2px 8px;border-radius:3px}
+.top-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.code-pill{font-family:var(--display);font-weight:var(--dw);background:var(--field);border:1.5px solid var(--line);border-radius:var(--r);padding:3px 10px;letter-spacing:4px;color:var(--hl)}
+.snd{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.snd input[type=range]{width:90px;padding:0;border:none;background:none;accent-color:var(--hl)}
+/* 진행자 로비 */
+.lobby-grid{display:grid;grid-template-columns:1fr 360px;gap:14px;align-items:start}
+@media (max-width:900px){.lobby-grid{grid-template-columns:1fr}}
+.join-card{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.qr{background:#fff;border-radius:var(--r);padding:8px;width:180px;height:180px;flex:none}
+.qr svg{width:100%;height:100%;display:block}
+.join-info{flex:1;min-width:200px}
+.bigcode{font-family:var(--display);font-weight:var(--dw);font-size:58px;letter-spacing:10px;color:var(--hl);line-height:1.1;margin:2px 0 10px}
+.url{word-break:break-all;font-size:12px;color:var(--muted);margin:4px 0 10px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;min-width:64px;padding:9px 8px;background:var(--field)}
+.seg button.sel{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.set-row{margin-bottom:14px}
+.set-row .label{margin-bottom:6px}
+.side-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.plist{list-style:none;margin:0 0 12px;padding:0;max-height:56vh;overflow:auto}
+.plist li{display:flex;align-items:center;gap:8px;padding:7px 2px;border-bottom:1px solid var(--line)}
+.plist li.off .pname{color:var(--muted)}
+.plist li.dead .pname{color:var(--muted);text-decoration:line-through}
+.plist li.cur{background:rgba(242,181,68,.12);border-radius:4px}
+.pname{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.sw{width:16px;height:16px;border-radius:50%;flex:none;box-shadow:inset -2px -3px 0 rgba(0,0,0,.25),0 0 0 1.5px rgba(0,0,0,.4)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--line);flex:none}
+.dot.on{background:var(--ok)}
+.score{font-family:var(--display);font-weight:var(--dw);font-variant-numeric:tabular-nums;color:var(--hl);font-size:16px;min-width:2ch;text-align:right}
+.badge{font-size:11px;font-weight:700;padding:1px 6px;border-radius:3px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.badge.dead{border-color:var(--danger);color:var(--danger)}
+.pips{letter-spacing:1px;font-size:12px;white-space:nowrap}
+.x{padding:2px 8px;font-size:12px;background:transparent}
+.tpick{display:flex;gap:4px}
+.tpick button{width:22px;height:22px;padding:0;border-radius:50%;border:2px solid transparent;opacity:.35}
+.tpick button.sel{opacity:1;border-color:#fff}
+.howto{font-size:14px;color:var(--muted);margin:0;padding-left:18px}
+.howto li{margin-bottom:4px}
+.howto b{color:var(--text)}
+.items-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:8px}
+.items-grid div{font-size:12px;background:var(--field);border:1px solid var(--line);border-radius:var(--r);padding:6px 8px;color:var(--muted)}
+.items-grid b{color:var(--text);font-size:13px}
+/* 진행자 게임 화면 */
+.game-grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;align-items:start}
+@media (max-width:900px){.game-grid{grid-template-columns:1fr}}
+.boardwrap{display:flex;justify-content:center}
+.boardwrap canvas{display:block;border-radius:12px;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+.turn-card .who{display:flex;align-items:center;gap:10px;font-family:var(--display);font-size:32px;line-height:1.15;word-break:break-all}
+.turn-card .who .sw{width:26px;height:26px}
+.timer{font-family:var(--display);font-size:46px;font-variant-numeric:tabular-nums;color:var(--hl);line-height:1}
+.timer.low{color:var(--danger);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.45}}
+.tbar{height:8px;background:var(--field);border-radius:4px;overflow:hidden;margin-top:8px}
+.tbar i{display:block;height:100%;background:var(--hl);width:100%;transition:width .25s linear}
+.tbar.low i{background:var(--danger)}
+.log{list-style:none;margin:0;padding:0;font-size:13px;max-height:200px;overflow:auto;display:flex;flex-direction:column-reverse}
+.log li{padding:4px 0;border-bottom:1px dashed var(--line)}
+.log li.bad{color:#ffb2a6}
+.log li.item{color:#ffe0a0}
+.fxlist{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.fxlist span{font-size:12px;padding:2px 8px;border-radius:12px;background:var(--field);border:1px solid var(--line)}
+.result-title{font-family:var(--display);font-size:36px;line-height:1.2;margin:6px 0;word-break:keep-all}
+.ranks{list-style:none;padding:0;margin:10px 0 0;text-align:left}
+.ranks li{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--line)}
+.ranks .rk{font-family:var(--display);width:2.2em;color:var(--muted)}
+.ranks li.win .rk{color:var(--hl)}
+/* 참가자 */
+.player{max-width:560px;margin:0 auto}
+.pstatus{border-radius:var(--r2);padding:10px 14px;margin-bottom:10px;font-weight:800;font-size:16px;text-align:center;background:var(--panel);border:1.5px solid var(--line)}
+.pstatus.me{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);animation:glow 1.2s ease-in-out infinite}
+.pstatus.dead{border-color:var(--danger);color:#ffb2a6}
+@keyframes glow{50%{box-shadow:0 0 0 6px rgba(242,181,68,.25)}}
+.pstatus small{display:block;font-weight:700;font-size:13px;opacity:.85}
+.pboard{display:flex;justify-content:center;margin-bottom:8px}
+.pboard canvas{display:block;touch-action:none;border-radius:10px;box-shadow:0 10px 26px rgba(0,0,0,.45);user-select:none;-webkit-user-select:none}
+.mycolor{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700}
+.itemcard{display:flex;gap:14px;align-items:center;text-align:left}
+.itemcard .em{font-size:40px;line-height:1;flex:none}
+.itemcard .nm{font-family:var(--display);font-size:24px;line-height:1.1}
+.drawbtn{font-family:var(--display);font-weight:400;font-size:26px;padding:16px;letter-spacing:1px}
+.rolling .em{animation:roll .12s linear infinite}
+@keyframes roll{50%{transform:translateY(-6px) rotate(10deg)}}
+.conn-warn{background:var(--danger);color:#fff;border-radius:var(--r);padding:8px 12px;font-size:14px;font-weight:700;margin-bottom:10px;text-align:center}
+.plist-player{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-wrap:wrap;gap:6px}
+.plist-player li{display:flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:var(--r);padding:3px 9px;font-size:13px}
+.plist-player li.me{border-color:var(--hl);color:var(--hl)}
+.plist-player li.off{opacity:.4}
+.plist-player li.dead{text-decoration:line-through;opacity:.6}
+.plist-player .sw{width:12px;height:12px}
+details summary{cursor:pointer;font-weight:700}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}
+.modal-box{background:var(--panel);border:1.5px solid var(--line);border-radius:var(--r2);padding:24px;text-align:center;max-width:420px;width:100%}
+.modal-box .qr{width:280px;height:280px;margin:0 auto 14px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--paper);color:var(--ink);padding:10px 16px;border-radius:var(--r);font-size:14px;font-weight:700;z-index:60;max-width:90vw;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.4)}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+/* ===== 참가자 화면: 휴대폰은 세로 한 줄, PC(마우스 + 넓은 창)는 가로 배치 ===== */
+.player{display:flex;flex-direction:column}
+.player>*,.pcol>*{min-width:0}
+.pcol{display:contents}
+.pcol .role-card{margin-top:0}
+#p-status{order:1}#p-panel{order:2}#p-wrap{order:3}#p-tbar{order:4}#p-people{order:5}
+@media (min-width:900px) and (pointer:fine){
+  #app:has(.player){max-width:1400px}
+  .player{display:grid;max-width:none;gap:0 14px;align-items:start;grid-template-columns:minmax(0,1fr) 360px}
+  .player>.topbar,.player>.conn-warn{grid-column:1/-1}
+  .pcol{display:block;min-width:0}
+  .home.main{max-width:980px;margin-top:9vh;display:grid;grid-template-columns:1fr 420px;gap:56px;align-items:center}
+  .home.main .logo,.home.main .logo svg{width:128px;height:128px}
+  .home.main h1{font-size:76px}
+  .pc-m{grid-column:1;grid-row:3}
+  .pc-l{grid-column:2;grid-row:3}
+  .player.lobby{max-width:900px;grid-template-columns:minmax(0,1fr)}
+  .player.lobby .pc-m{display:none}
+  .player.lobby .pc-l{grid-column:1;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:0 14px;align-items:start}
+  .player.lobby #p-status{grid-column:1/-1}
+  .pstatus{font-size:20px;padding:16px}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ============================================================
+   사운드 엔진 — 경기 음악은 mp3 파일, 나머지는 Web Audio로 직접 합성
+   ============================================================ */
+const SND = (() => {
+  const S = Object.assign({ bgm: true, sfx: true, vol: 0.6, phone: false },
+    (() => { try { return JSON.parse(localStorage.getItem('game_audio') || '{}'); } catch(e){ return {}; } })());
+  let ctx = null, master, bgmBus, sfxBus, verbIn, noiseBuf, cur = null, want = null, timer = null, step = 0, nextT = 0;
+  const BGM_LEVEL = 0.45;
+  const mtof = n => 440 * Math.pow(2, (n - 69) / 12);
+  const save = () => { try { localStorage.setItem('game_audio', JSON.stringify(S)); } catch(e){} };
+  function init(){
+    if (ctx) return true;
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+    ctx = new AC();
+    master = ctx.createGain(); master.gain.value = S.vol;
+    const comp = ctx.createDynamicsCompressor(); master.connect(comp); comp.connect(ctx.destination);
+    bgmBus = ctx.createGain(); bgmBus.gain.value = S.bgm ? BGM_LEVEL : 0; bgmBus.connect(master);
+    sfxBus = ctx.createGain(); sfxBus.gain.value = S.sfx ? 1 : 0; sfxBus.connect(master);
+    verbIn = ctx.createDelay(1); verbIn.delayTime.value = 0.23;
+    const fb = ctx.createGain(); fb.gain.value = 0.28;
+    const vf = ctx.createBiquadFilter(); vf.type = 'lowpass'; vf.frequency.value = 2400;
+    const wet = ctx.createGain(); wet.gain.value = 0.3;
+    verbIn.connect(vf); vf.connect(fb); fb.connect(verbIn); vf.connect(wet); wet.connect(master);
+    noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+    const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    return true;
+  }
+  function unlock(){
+    if (!init()) return;
+    if (ctx.state !== 'running') ctx.resume().then(() => { if (want !== cur) bgm(want); }, () => {});
+    else if (want !== cur) bgm(want);
+    if (cur && fileOk(cur) && fileEl(cur).paused) playFile(cur);
+  }
+  function env(g, t, dur, v, o){
+    const a = o.a || 0.004;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(v, t + a);
+    if (o.hold) g.gain.setValueAtTime(v, t + a + (dur - a) * o.hold);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  }
+  function out(node, dest, o){
+    let n = node;
+    if (o.lp || o.hp || o.bp){
+      const f = ctx.createBiquadFilter();
+      f.type = o.lp ? 'lowpass' : o.hp ? 'highpass' : 'bandpass';
+      f.frequency.value = o.lp || o.hp || o.bp; f.Q.value = o.q || 0.8;
+      n.connect(f); n = f;
+    }
+    n.connect(dest);
+    if (o.verb) n.connect(verbIn);
+  }
+  function tone(dest, f, t, dur, o = {}){
+    const osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.type = o.type || 'sine';
+    osc.frequency.setValueAtTime(f, t);
+    if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t + (o.glide || dur));
+    env(g, t, dur, o.vol == null ? 0.2 : o.vol, o);
+    osc.connect(g); out(g, dest, o);
+    osc.start(t); osc.stop(t + dur + 0.05);
+  }
+  function noise(dest, t, dur, o = {}){
+    const src = ctx.createBufferSource(), g = ctx.createGain();
+    src.buffer = noiseBuf;
+    env(g, t, dur, o.vol == null ? 0.1 : o.vol, o);
+    src.connect(g); out(g, dest, o);
+    src.start(t, Math.random() * 1.5, dur + 0.05);
+  }
+  const N = (dest, n, t, dur, o) => tone(dest, mtof(n), t, dur, o);
+  const chance = p => Math.random() < p;
+  const B = () => bgmBus;
+  const TR = {
+    // 대기실: 통통 튀는 5음계 플럭 + 워킹 베이스
+    bounce: { bpm: 112, div: 2, play(s, t, sd){
+      const prog = [[48,55,60,64],[45,52,57,60],[41,48,53,57],[43,50,55,59]];
+      const bar = Math.floor(s / 8) % 4, i = s % 8, c = prog[bar];
+      if (i % 2 === 0) N(B(), c[0] - 12 + (i === 4 ? 7 : 0), t, sd * 1.6, { type: 'triangle', vol: 0.28, lp: 600 });
+      if (i === 2 || i === 6) noise(B(), t, 0.06, { vol: 0.05, hp: 5000 });
+      if (i === 0 || i === 4) tone(B(), 120, t, 0.12, { to: 50, vol: 0.25 });
+      const mel = [72,74,76,79,81,79,76,74];
+      if (chance(i % 2 ? 0.25 : 0.55)) N(B(), mel[(s * 3 + bar) % 8] - (bar === 1 ? 3 : 0), t, sd * 1.4, { type: 'triangle', vol: 0.07, lp: 3000, verb: true });
+    }},
+    // 경기 중: 차분한 집중 — 나무 블록 리듬 + 낮은 패드
+    focus: { bpm: 92, div: 2, play(s, t, sd){
+      const roots = [45, 41, 43, 40];
+      const bar = Math.floor(s / 16) % 4, i = s % 16;
+      if (i === 0){ N(B(), roots[bar], t, sd * 15, { vol: 0.09, a: 0.6, hold: 0.6 }); N(B(), roots[bar] + 7, t, sd * 15, { vol: 0.04, a: 0.8, hold: 0.6 }); }
+      if (i % 4 === 0) tone(B(), 820, t, 0.05, { vol: 0.05, bp: 900, q: 6 });
+      if (i % 4 === 2 && chance(0.6)) tone(B(), 1240, t, 0.04, { vol: 0.035, bp: 1300, q: 6 });
+      if (chance(0.09)) N(B(), roots[bar] + 24 + [0, 3, 7, 10, 12][Math.floor(Math.random() * 5)], t, sd * 3, { type: 'triangle', vol: 0.05, verb: true });
+    }}
+  };
+  function sched(){
+    if (!ctx || !cur || !TR[cur] || fileOk(cur)) return;
+    const tr = TR[cur], sd = 60 / tr.bpm / tr.div;
+    if (nextT < ctx.currentTime - 0.5) nextT = ctx.currentTime + 0.05;
+    while (nextT < ctx.currentTime + 0.2){ try { tr.play(step, nextT, sd); } catch(e){} nextT += sd; step++; }
+  }
+  function bgm(name){
+    want = name || null;
+    if (!ctx) return;
+    if (ctx.state !== 'running'){ ctx.resume().then(() => { if (ctx.state === 'running' && want !== cur) bgm(want); }, () => {}); return; }
+    if (want === cur) return;
+    cur = want; step = 0; nextT = ctx.currentTime + 0.15;
+    if (cur && fileOk(cur)){ const el = fileEl(cur); try { el.currentTime = 0; } catch(e){} playFile(cur); }
+    fadeFiles();
+    const now = ctx.currentTime;
+    bgmBus.gain.cancelScheduledValues(now);
+    bgmBus.gain.setValueAtTime(0.0001, now);
+    bgmBus.gain.linearRampToValueAtTime(S.bgm ? BGM_LEVEL : 0, now + 1);
+    if (cur && !timer) timer = setInterval(sched, 30);
+    if (!cur && timer){ clearInterval(timer); timer = null; }
+  }
+  const X = () => sfxBus;
+  const timp = (t, v) => { tone(X(), 75, t, 0.9, { to: 55, vol: v }); noise(X(), t, 0.2, { vol: v * 0.2, lp: 400 }); };
+  const FX = {
+    // 돌끼리 부딪히는 "딱" (세기 v: 0~1)
+    hit(t, v){ v = Math.max(0.15, Math.min(1, v || 0.5));
+      noise(X(), t, 0.05, { vol: 0.5 * v, bp: 2600 + Math.random() * 600, q: 3 });
+      tone(X(), 2100 + Math.random() * 300, t, 0.07, { to: 1500, vol: 0.12 * v }); },
+    shoot(t){ noise(X(), t, 0.18, { vol: 0.14, bp: 1600, q: 1.2, a: 0.02 }); tone(X(), 260, t, 0.16, { to: 520, vol: 0.08, type: 'triangle' }); },
+    fall(t){ tone(X(), 700, t, 0.65, { to: 90, vol: 0.14, type: 'triangle' }); noise(X(), t + 0.55, 0.12, { vol: 0.15, lp: 500 }); },
+    boing(t){ tone(X(), 180, t, 0.32, { to: 560, glide: 0.12, vol: 0.16, type: 'triangle' }); tone(X(), 560, t + 0.12, 0.2, { to: 420, vol: 0.06 }); },
+    rail(t){ noise(X(), t, 0.08, { vol: 0.25, bp: 700, q: 2 }); tone(X(), 140, t, 0.12, { to: 90, vol: 0.2 }); },
+    turn(t){ tone(X(), 988, t, 0.14, { type: 'triangle', vol: 0.1 }); tone(X(), 1318, t + 0.07, 0.2, { type: 'triangle', vol: 0.1 }); },
+    myturn(t){ [76, 81, 88].forEach((n, i) => N(X(), n, t + i * 0.08, 0.3, { type: 'triangle', vol: 0.12, verb: true })); },
+    tick(t){ tone(X(), 1500, t, 0.05, { vol: 0.1 }); },
+    buzzer(t){ [110, 116].forEach(f => tone(X(), f, t, 0.6, { type: 'sawtooth', vol: 0.12, lp: 900, hold: 0.7 })); },
+    roll(t){ for (let i = 0; i < 12; i++) noise(X(), t + i * 0.055, 0.04, { vol: 0.12 + i * 0.01, bp: 1800, q: 4 }); },
+    item(t){ [72, 76, 79, 84].forEach((n, i) => N(X(), n, t + 0.66 + i * 0.06, 0.6, { vol: 0.08, verb: true })); },
+    place(t){ tone(X(), 160, t, 0.18, { to: 70, vol: 0.3 }); noise(X(), t, 0.1, { vol: 0.12, lp: 900 }); },
+    quake(t){ noise(X(), t, 1.1, { vol: 0.35, lp: 160, a: 0.05 }); tone(X(), 48, t, 1, { to: 30, vol: 0.45 }); },
+    whoosh(t){ noise(X(), t, 0.9, { vol: 0.12, bp: 700, q: 0.7, a: 0.3 }); },
+    out(t){ tone(X(), 55, t, 0.6, { to: 32, vol: 0.5 }); [45, 46, 52].forEach(n => N(X(), n, t, 1.2, { type: 'sawtooth', vol: 0.05, lp: 800, verb: true })); },
+    join(t){ tone(X(), 880, t, 0.2, { vol: 0.12 }); tone(X(), 1320, t + 0.09, 0.3, { vol: 0.12, verb: true }); },
+    start(t){ timp(t, 0.4); [60, 64, 67, 72].forEach((n, i) => N(X(), n, t + i * 0.09, 0.5, { type: 'triangle', vol: 0.1, verb: true })); },
+    fanfare(t){ [72, 76, 79].forEach((n, i) => N(X(), n, t + i * 0.12, 0.2, { type: 'triangle', vol: 0.12 }));
+      [72, 76, 79, 84].forEach(n => N(X(), n, t + 0.36, 1.4, { type: 'sawtooth', vol: 0.045, lp: 3000, hold: 0.4, verb: true })); timp(t + 0.36, 0.4); }
+  };
+  function sfx(name, arg){
+    if (!ctx || ctx.state !== 'running' || !FX[name]) return;
+    FX[name](ctx.currentTime + 0.02, arg);
+  }
+  /* 경기 음악은 mp3 파일 (대기실은 직접 합성). gain: 음량 보정 (0~1) */
+  const FILES = {
+    focus: { src: ["Midnight Ticking.mp3", "Midnight_Ticking.mp3"], gain: 0.8 }
+  };
+  let fadeTimer = null;
+  const fileOk = n => !!FILES[n] && !FILES[n].bad;
+  function fileEl(n){
+    const f = FILES[n];
+    if (!f.el){
+      f.lvl = 0; f.el = new Audio(); f.el.loop = true; f.el.preload = 'auto'; f.el.volume = 0;
+      let i = 0;   // src의 이름을 앞에서부터 차례로 시도
+      f.el.onerror = () => { if (++i < f.src.length){ f.el.src = encodeURI(f.src[i]); if (cur === n) playFile(n); return; } f.bad = true; if (cur === n){ step = 0; nextT = ctx.currentTime + 0.05; } };   // 합성 음악으로 대체
+      f.el.src = encodeURI(f.src[0]);
+    }
+    return f.el;
+  }
+  function preload(){ Object.keys(FILES).forEach(fileEl); }
+  function playFile(n){ const p = fileEl(n).play(); if (p) p.catch(() => {}); }
+  // 곡이 바뀔 때 부드럽게 줄이고 키움. 음량·ON/OFF 변경도 여기서 반영
+  function fadeFiles(){
+    if (fadeTimer) return;
+    let last = performance.now();
+    fadeTimer = setInterval(() => {
+      const now = performance.now(), d = (now - last) / 1000; last = now;
+      let busy = false;
+      Object.keys(FILES).forEach(n => {
+        const f = FILES[n]; if (!f.el) return;
+        const goal = n === cur && S.bgm ? 1 : 0;
+        f.lvl = goal > f.lvl ? Math.min(goal, f.lvl + d) : Math.max(goal, f.lvl - d);
+        f.el.volume = Math.min(1, f.lvl * f.gain * BGM_LEVEL * S.vol);
+        if (f.lvl !== goal) busy = true;
+        else if (n !== cur && !f.el.paused) f.el.pause();
+      });
+      if (!busy){ clearInterval(fadeTimer); fadeTimer = null; }
+    }, 40);
+  }
+  function setBgm(v){ S.bgm = v; save(); fadeFiles(); if (ctx){ bgmBus.gain.cancelScheduledValues(ctx.currentTime); bgmBus.gain.setTargetAtTime(v ? BGM_LEVEL : 0, ctx.currentTime, 0.2); } }
+  function setSfx(v){ S.sfx = v; save(); if (ctx) sfxBus.gain.setTargetAtTime(v ? 1 : 0, ctx.currentTime, 0.05); }
+  function setVol(v){ S.vol = v; save(); fadeFiles(); if (ctx) master.gain.setTargetAtTime(v, ctx.currentTime, 0.05); }
+  function setPhone(v){ S.phone = v; save(); }
+  document.addEventListener('pointerdown', unlock, true);
+  document.addEventListener('keydown', unlock, true);
+  return { S, unlock, preload, bgm, sfx, setBgm, setSfx, setVol, setPhone };
+})();
+</script>
+<script>
+'use strict';
+/* ============================================================
+   알까기 — 진행자 1명 + 참가자 최대 12명
+   진행자 PC가 물리 계산과 게임 진행을 모두 맡고(서버 역할),
+   참가자 휴대폰은 PeerJS(WebRTC)로 붙어서 조준·발사·뽑기만 보냅니다.
+   ============================================================ */
+const PREFIX = 'alkkagi-kr-v1-';
+const MAX_PLAYERS = 12, MIN_PLAYERS = 2;
+const W = 1000;          // 판 크기 (월드 좌표)
+const R0 = 30;           // 기본 돌 반지름
+const MAXV = 1350;       // 최대 발사 속도 (낮을수록 멀리 있는 돌 맞히기 어려움)
+const DECEL = 900;       // 마찰 감속
+const DT = 1 / 240;      // 물리 계산 간격
+const MAXDRAG = 300;     // 이만큼 당기면 최대 세기
+const BUMPER_R = 40;
+const autoStones = n => n <= 3 ? 3 : n <= 6 ? 2 : 1;   // '자동'일 때 1인당 돌 개수
+
+const COLORS = ['#e8453c','#2f7de1','#f2c12e','#2fae62','#9b59d0','#f07f2a','#14b3b0','#ec5c9c','#f4f0e6','#2a2724','#9ad04a','#7fc6ff'];
+const TEAMS = [{ c: '#e8453c', n: '빨강팀' }, { c: '#2f7de1', n: '파랑팀' }, { c: '#f2c12e', n: '노랑팀' }, { c: '#2fae62', n: '초록팀' }];
+
+/* 뽑기 아이템 — w: 나올 확률 가중치, dur: 유지 라운드, target: 놓는 방식 */
+const ITEMS = {
+  bumper: { name: '범퍼',     em: '🔴', w: 18, dur: 2, target: 'point', desc: '부딪힌 돌을 세게 튕겨내는 범퍼를 세워요' },
+  fog:    { name: '먹구름',   em: '☁️', w: 14, dur: 1, target: 'point', desc: '판 일부를 구름으로 덮어요. 휴대폰 화면에선 아예 안 보여요' },
+  ice:    { name: '빙판',     em: '🧊', w: 12, dur: 2, target: 'point', desc: '돌이 멈추지 않고 쭉 미끄러지는 빙판을 깔아요' },
+  sand:   { name: '모래늪',   em: '🏜️', w: 12, dur: 2, target: 'point', desc: '들어온 돌이 금방 멈추는 모래늪을 만들어요' },
+  wind:   { name: '돌풍',     em: '🌬️', w: 10, dur: 1, target: 'dir',   desc: '정한 방향으로 바람이 불어 움직이는 돌이 휘어요' },
+  rail:   { name: '가드레일', em: '🧱', w: 10, dur: 2, target: 'edge',  desc: '판 가장자리에 벽을 세워 돌이 떨어지지 않게 막아요' },
+  grow:   { name: '거대화',   em: '🐘', w: 8,  dur: 1, target: 'stone', desc: '돌 하나를 크고 무겁게 — 아군을 지킬 때 좋아요' },
+  shrink: { name: '축소',     em: '🐜', w: 8,  dur: 1, target: 'stone', desc: '돌 하나를 작고 가볍게 — 적을 날리기 쉬워져요' },
+  quake:  { name: '지진',     em: '💥', w: 6,  dur: 0, target: 'point', desc: '찍은 곳 주변의 돌을 사방으로 밀어내요 (바로 발동)' },
+  dud:    { name: '꽝',       em: '💨', w: 6,  dur: 0, target: null,    desc: '아무 일도 일어나지 않았다…' }
+};
+const FX_RAD = { fog: 170, ice: 140, sand: 125, bumper: BUMPER_R };
+const RAIL_LEN = 320;
+
+/* ---------------- 공통 유틸 ---------------- */
+const app = document.getElementById('app');
+const $ = s => document.querySelector(s);
+const byId = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function shuffle(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function genCode(){ const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 5; i++) s += A[Math.floor(Math.random() * A.length)]; return s; }
+const store = {
+  get(k){ try { return sessionStorage.getItem(k); } catch(e){ return null; } },
+  set(k, v){ try { sessionStorage.setItem(k, v); } catch(e){} },
+  del(k){ try { sessionStorage.removeItem(k); } catch(e){} }
+};
+function joinUrl(code){ const u = new URL(location.href); u.search = ''; u.hash = ''; u.searchParams.set('room', code); return u.toString(); }
+function on(id, fn, ev){ const el = byId(id); if (el) el[ev || 'onclick'] = fn; }
+let toastTimer = null;
+function toast(msg){
+  let t = $('.toast'); if (!t){ t = document.createElement('div'); t.className = 'toast'; document.body.appendChild(t); }
+  t.textContent = msg; t.classList.remove('hidden'); clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
+}
+function makeQR(el, text){
+  if (!el) return;
+  if (typeof qrcode === 'undefined'){ el.innerHTML = '<div style="color:#333;font-size:12px;padding:10px">QR을 불러오지 못했어요.<br>링크를 공유해 주세요.</div>'; return; }
+  const q = qrcode(0, 'M'); q.addData(text); q.make();
+  el.innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+}
+function copyText(text){
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => toast('링크를 복사했어요'), () => prompt('아래 링크를 복사하세요', text));
+  else prompt('아래 링크를 복사하세요', text);
+}
+function peerReady(){
+  if (typeof Peer === 'undefined'){ alert('연결 라이브러리(PeerJS)를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.'); return false; }
+  return true;
+}
+function mulberry32(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function hexRgb(h){ h = h.replace('#', ''); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]; }
+function mix(h, to, k){ const a = hexRgb(h), b = to === 'w' ? [255,255,255] : [0,0,0]; return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * k)).join(',')})`; }
+function isLight(h){ const [r, g, b] = hexRgb(h); return (r * 299 + g * 587 + b * 114) / 1000 > 150; }
+const josa = (w, a, b) => { const c = String(w).charCodeAt(String(w).length - 1); return w + (c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 ? a : b); };
+const stoneLabel = name => Array.from(String(name || '')).slice(0, 2).join('');
+// 플레이어(공개 정보)의 돌 색
+function pColor(p, mode){ if (!p) return '#888888'; return mode === 'team' ? TEAMS[p.team || 0].c : COLORS[p.ci || 0]; }
+// 가드레일: 탭한 곳에서 가장 가까운 판 가장자리에 길이 RAIL_LEN 벽
+function railFrom(x, y){
+  const d = [x, W - x, y, W - y], k = d.indexOf(Math.min(...d)), h = RAIL_LEN / 2;
+  if (k < 2){ const yy = clamp(y, h, W - h), xx = k === 0 ? 0 : W; return { ax: xx, ay: yy - h, bx: xx, by: yy + h }; }
+  const xx = clamp(x, h, W - h), yy = k === 2 ? 0 : W; return { ax: xx - h, ay: yy, bx: xx + h, by: yy };
+}
+
+/* ============================================================
+   그리기 (진행자·참가자 공통)
+   ============================================================ */
+const VIEW_M = 60;   // 판 바깥 여백 (떨어지는 돌이 보이도록)
+function makeView(S){ const sc = S / (W + 2 * VIEW_M); return { S, sc, tx: x => (x + VIEW_M) * sc, ty: y => (y + VIEW_M) * sc, wx: px => px / sc - VIEW_M, wy: py => py / sc - VIEW_M }; }
+const boardCache = { key: '', cv: null };
+function boardImage(S, dpr){
+  const key = S + '|' + dpr; if (boardCache.key === key) return boardCache.cv;
+  const cv = document.createElement('canvas'); cv.width = Math.round(S * dpr); cv.height = Math.round(S * dpr);
+  const c = cv.getContext('2d'); c.scale(dpr, dpr);
+  const v = makeView(S), x0 = v.tx(0), y0 = v.ty(0), bw = W * v.sc;
+  // 바깥: 어두운 낭떠러지
+  const g0 = c.createRadialGradient(S / 2, S / 2, S * 0.3, S / 2, S / 2, S * 0.75);
+  g0.addColorStop(0, '#1a120d'); g0.addColorStop(1, '#0a0705');
+  c.fillStyle = g0; c.fillRect(0, 0, S, S);
+  // 판 그림자 + 옆면
+  c.fillStyle = 'rgba(0,0,0,.55)'; c.fillRect(x0 + 6, y0 + 10, bw, bw);
+  c.fillStyle = '#7a4a22'; c.fillRect(x0, y0 + bw - 2, bw, 8 * v.sc + 3);
+  // 비자나무 판
+  const g = c.createLinearGradient(x0, y0, x0 + bw, y0 + bw);
+  g.addColorStop(0, '#e2b06a'); g.addColorStop(0.5, '#d49c55'); g.addColorStop(1, '#c58a44');
+  c.fillStyle = g; c.fillRect(x0, y0, bw, bw);
+  // 나뭇결
+  const rng = mulberry32(7);
+  c.save(); c.beginPath(); c.rect(x0, y0, bw, bw); c.clip();
+  for (let i = 0; i < 46; i++){
+    const yy = y0 + rng() * bw, amp = 3 + rng() * 9, fr = 0.004 + rng() * 0.01, ph = rng() * 6;
+    c.strokeStyle = `rgba(120,70,25,${0.06 + rng() * 0.1})`; c.lineWidth = 0.6 + rng() * 1.6;
+    c.beginPath();
+    for (let xx = 0; xx <= bw; xx += 6){ const yv = yy + Math.sin(xx * fr + ph) * amp + Math.sin(xx * fr * 3.1 + ph) * amp * 0.25; xx ? c.lineTo(x0 + xx, yv) : c.moveTo(x0 + xx, yv); }
+    c.stroke();
+  }
+  const sh = c.createRadialGradient(x0 + bw * 0.4, y0 + bw * 0.3, 0, x0 + bw / 2, y0 + bw / 2, bw * 0.8);
+  sh.addColorStop(0, 'rgba(255,240,200,.18)'); sh.addColorStop(1, 'rgba(60,30,0,.18)');
+  c.fillStyle = sh; c.fillRect(x0, y0, bw, bw);
+  c.restore();
+  // 바둑판 줄 (19줄)
+  const ins = 40, sp = (W - ins * 2) / 18;
+  c.strokeStyle = 'rgba(40,22,8,.55)'; c.lineWidth = Math.max(1, v.sc * 1.6);
+  c.beginPath();
+  for (let i = 0; i < 19; i++){ const p = ins + i * sp; c.moveTo(v.tx(p), v.ty(ins)); c.lineTo(v.tx(p), v.ty(W - ins)); c.moveTo(v.tx(ins), v.ty(p)); c.lineTo(v.tx(W - ins), v.ty(p)); }
+  c.stroke();
+  c.fillStyle = 'rgba(40,22,8,.7)';
+  [3, 9, 15].forEach(a => [3, 9, 15].forEach(b => { c.beginPath(); c.arc(v.tx(ins + a * sp), v.ty(ins + b * sp), Math.max(2, 5 * v.sc), 0, Math.PI * 2); c.fill(); }));
+  c.strokeStyle = 'rgba(70,35,10,.8)'; c.lineWidth = 2; c.strokeRect(x0 + 1, y0 + 1, bw - 2, bw - 2);
+  boardCache.key = key; boardCache.cv = cv; return cv;
+}
+function drawStone(c, v, s, col, label, o){
+  let x = v.tx(s.x), y = v.ty(s.y), r = s.r * v.sc, a = 1;
+  if (s.f >= 0){ r *= 1 - s.f * 0.8; a = Math.max(0, 1 - s.f); y += s.f * 8 * v.sc; }
+  if (r < 0.5) return;
+  c.save(); c.globalAlpha = a;
+  if (s.f < 0){ c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.ellipse(x + r * 0.12, y + r * 0.25, r, r * 0.92, 0, 0, Math.PI * 2); c.fill(); }
+  const g = c.createRadialGradient(x - r * 0.35, y - r * 0.45, r * 0.05, x, y, r);
+  g.addColorStop(0, mix(col, 'w', 0.55)); g.addColorStop(0.45, col); g.addColorStop(1, mix(col, 'b', 0.4));
+  c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+  c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = 1; c.stroke();
+  if (o.ring){ c.strokeStyle = o.ring; c.lineWidth = Math.max(2, r * 0.14); c.beginPath(); c.arc(x, y, r + Math.max(3, r * 0.22), 0, Math.PI * 2); c.stroke(); }
+  if (o.turn){ const p = (Math.sin(o.time * 6) + 1) / 2; c.strokeStyle = `rgba(255,255,255,${0.35 + p * 0.5})`; c.lineWidth = Math.max(2, r * 0.12); c.beginPath(); c.arc(x, y, r + 4 + p * r * 0.35, 0, Math.PI * 2); c.stroke(); }
+  if (label && r > 7){
+    c.fillStyle = isLight(col) ? 'rgba(30,20,10,.85)' : 'rgba(255,255,255,.92)';
+    c.font = `800 ${Math.round(r * 0.62)}px "Gothic A1",sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText(label, x, y + 1);
+  }
+  if (s.mod){ c.font = `${Math.round(r * 0.7)}px sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(s.mod === 'grow' ? '🐘' : '🐜', x + r * 0.8, y - r * 0.8); }
+  c.restore();
+}
+function drawFx(c, v, f, time, opaqueFog, ghost){
+  const x = v.tx(f.x), y = v.ty(f.y), R = (f.rad || 0) * v.sc;
+  c.save(); if (ghost) c.globalAlpha = 0.55;
+  if (f.k === 'ice'){
+    c.fillStyle = 'rgba(175,225,255,.55)'; c.beginPath(); c.arc(x, y, R, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 2; c.setLineDash([6, 5]); c.stroke(); c.setLineDash([]);
+    const rng = mulberry32(f.id * 31 + 1); c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 1.2;
+    for (let i = 0; i < 6; i++){ const a = rng() * 6.28, l = R * (0.3 + rng() * 0.5); c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); c.lineTo(x + Math.cos(a + 0.4) * l * 1.2, y + Math.sin(a + 0.4) * l * 1.2); c.stroke(); }
+  } else if (f.k === 'sand'){
+    c.fillStyle = 'rgba(176,128,62,.72)'; c.beginPath(); c.arc(x, y, R, 0, Math.PI * 2); c.fill();
+    const rng = mulberry32(f.id * 17 + 3); c.fillStyle = 'rgba(90,60,25,.5)';
+    for (let i = 0; i < 70; i++){ const a = rng() * 6.28, d = Math.sqrt(rng()) * R * 0.95; c.beginPath(); c.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, 1 + rng() * 1.6, 0, Math.PI * 2); c.fill(); }
+    c.strokeStyle = 'rgba(90,55,20,.8)'; c.lineWidth = 2; c.beginPath(); c.arc(x, y, R, 0, Math.PI * 2); c.stroke();
+  } else if (f.k === 'bumper'){
+    const pulse = f.hitT ? Math.max(0, 1 - (time - f.hitT) * 4) : 0, rr = R * (1 + pulse * 0.25);
+    c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.arc(x + 2, y + 4, rr, 0, Math.PI * 2); c.fill();
+    const g = c.createRadialGradient(x - rr * 0.3, y - rr * 0.3, 1, x, y, rr);
+    g.addColorStop(0, '#ff8c7d'); g.addColorStop(1, '#a8191a');
+    c.fillStyle = g; c.beginPath(); c.arc(x, y, rr, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#fff3e8'; c.beginPath(); c.arc(x, y, rr * 0.62, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#e8453c'; c.beginPath(); c.arc(x, y, rr * 0.32, 0, Math.PI * 2); c.fill();
+    if (pulse > 0){ c.strokeStyle = `rgba(255,220,120,${pulse})`; c.lineWidth = 4; c.beginPath(); c.arc(x, y, rr + 8 * pulse + 4, 0, Math.PI * 2); c.stroke(); }
+  } else if (f.k === 'rail'){
+    const ax = v.tx(f.ax), ay = v.ty(f.ay), bx = v.tx(f.bx), by = v.ty(f.by);
+    c.lineCap = 'round'; c.strokeStyle = '#1b1b1b'; c.lineWidth = Math.max(6, 14 * v.sc);
+    c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx, by); c.stroke();
+    c.strokeStyle = '#f2c12e'; c.lineCap = 'butt'; c.lineWidth = Math.max(4, 10 * v.sc); c.setLineDash([10, 10]);
+    c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx, by); c.stroke(); c.setLineDash([]);
+  } else if (f.k === 'fog'){
+    const rng = mulberry32(f.id * 97 + 5);
+    if (opaqueFog){ c.fillStyle = '#5b5c63'; c.beginPath(); c.arc(x, y, R * 0.9, 0, Math.PI * 2); c.fill(); }
+    else c.globalAlpha *= 0.8;
+    for (let i = 0; i < 10; i++){
+      const a = rng() * 6.28 + time * 0.15 * (rng() - 0.5), d = rng() * R * 0.5, br = R * (0.42 + rng() * 0.3);
+      const bx = x + Math.cos(a) * d, by = y + Math.sin(a) * d, sh = 80 + Math.round(rng() * 40);
+      const g = c.createRadialGradient(bx, by, 0, bx, by, br);
+      g.addColorStop(0, `rgba(${sh},${sh},${sh + 8},1)`); g.addColorStop(0.6, `rgba(${sh},${sh},${sh + 8},.85)`); g.addColorStop(1, `rgba(${sh},${sh},${sh + 8},0)`);
+      c.fillStyle = g; c.beginPath(); c.arc(bx, by, br, 0, Math.PI * 2); c.fill();
+    }
+  } else if (f.k === 'wind'){
+    const ang = Math.atan2(f.ay, f.ax), rng = mulberry32(f.id * 13 + 9), ca = Math.cos(ang), sa = Math.sin(ang);
+    c.beginPath(); c.rect(v.tx(0), v.ty(0), W * v.sc, W * v.sc); c.clip();
+    c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 2; c.lineCap = 'round';
+    for (let i = 0; i < 16; i++){
+      const bx = rng() * W, by = rng() * W, off = ((time * 320 + rng() * 1400) % 1400) - 700;
+      const px = ((bx + ca * off) % W + W) % W, py = ((by + sa * off) % W + W) % W;
+      c.beginPath(); c.moveTo(v.tx(px), v.ty(py)); c.lineTo(v.tx(px - ca * 70), v.ty(py - sa * 70)); c.stroke();
+    }
+  }
+  c.restore();
+}
+function drawArrow(c, x, y, ang, len, col, w){
+  const ex = x + Math.cos(ang) * len, ey = y + Math.sin(ang) * len;
+  c.strokeStyle = col; c.fillStyle = col; c.lineWidth = w; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(x, y); c.lineTo(ex, ey); c.stroke();
+  const h = w * 3.2; c.beginPath(); c.moveTo(ex + Math.cos(ang) * h, ey + Math.sin(ang) * h);
+  c.lineTo(ex + Math.cos(ang + 2.4) * h, ey + Math.sin(ang + 2.4) * h); c.lineTo(ex + Math.cos(ang - 2.4) * h, ey + Math.sin(ang - 2.4) * h); c.closePath(); c.fill();
+}
+const powCol = p => `hsl(${Math.round(120 - p * 120)},85%,55%)`;
+function drawAim(c, v, s, ang, pow, pull){
+  const x = v.tx(s.x), y = v.ty(s.y);
+  // 앞쪽(날아갈 방향) 화살표는 일부러 안 그림 — 뒤로 당긴 고무줄과 세기만 보여줌
+  const len = (s.r + pow * MAXDRAG) * v.sc;
+  const px = x - Math.cos(ang) * len, py = y - Math.sin(ang) * len;
+  c.save();
+  c.strokeStyle = powCol(pow); c.lineWidth = Math.max(3, 7 * v.sc); c.lineCap = 'round';
+  c.beginPath(); c.moveTo(x, y); c.lineTo(px, py); c.stroke();
+  c.fillStyle = powCol(pow); c.beginPath(); c.arc(px, py, Math.max(5, 12 * v.sc), 0, Math.PI * 2); c.fill();
+  c.font = `800 ${Math.max(12, Math.round(26 * v.sc))}px "Gothic A1",sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+  const lx = px - Math.cos(ang) * 36 * v.sc, ly = py - Math.sin(ang) * 36 * v.sc;
+  c.lineWidth = 4; c.strokeStyle = 'rgba(0,0,0,.6)'; c.strokeText(Math.round(pow * 100) + '%', lx, ly);
+  c.fillStyle = '#fff'; c.fillText(Math.round(pow * 100) + '%', lx, ly);
+  c.restore();
+}
+/* 판 전체 그리기. d: { stones:[{id,o,x,y,r,f,mod}], fx, pmap, mode, turn, time, aim, me, phone, ghost, pickSid } */
+function renderBoard(c, S, dpr, d){
+  const v = makeView(S);
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.drawImage(boardImage(S, dpr), 0, 0, S, S);
+  const fx = d.fx || [];
+  fx.filter(f => f.k === 'ice' || f.k === 'sand').forEach(f => drawFx(c, v, f, d.time));
+  fx.filter(f => f.k === 'rail' || f.k === 'bumper').forEach(f => drawFx(c, v, f, d.time));
+  const stones = d.stones || [];
+  stones.forEach(s => {
+    const p = d.pmap[s.o];
+    drawStone(c, v, s, pColor(p, d.mode), p ? stoneLabel(p.name) : '', {
+      turn: d.turn && s.o === d.turn && s.f < 0, time: d.time,
+      ring: d.pickSid === s.id ? '#ffffff' : (d.me && s.o === d.me && s.f < 0 ? 'rgba(255,255,255,.75)' : null)
+    });
+  });
+  fx.filter(f => f.k === 'wind').forEach(f => drawFx(c, v, f, d.time));
+  fx.filter(f => f.k === 'fog').forEach(f => drawFx(c, v, f, d.time, d.phone));
+  if (d.ghost) drawGhost(c, v, d.ghost, d.time);
+  if (d.aim){ const s = stones.find(z => z.id === d.aim.sid); if (s && s.f < 0) drawAim(c, v, s, d.aim.ang, d.aim.pow, d.aim.pull); }
+  // 바람 표시 (오른쪽 위)
+  const wind = fx.find(f => f.k === 'wind');
+  if (wind){
+    const bx = S - 34, by = 34; c.fillStyle = 'rgba(0,0,0,.55)'; c.beginPath(); c.arc(bx, by, 24, 0, Math.PI * 2); c.fill();
+    const a = Math.atan2(wind.ay, wind.ax); drawArrow(c, bx - Math.cos(a) * 12, by - Math.sin(a) * 12, a, 16, '#bfe6ff', 3);
+  }
+}
+function drawGhost(c, v, g, time){
+  if (g.k === 'stone') return;
+  if (g.k === 'wind'){
+    const cx = v.tx(W / 2), cy = v.ty(W / 2); drawArrow(c, cx, cy, g.ang, 180 * v.sc, 'rgba(190,230,255,.9)', Math.max(4, 10 * v.sc)); return;
+  }
+  if (g.k === 'quake'){
+    const x = v.tx(g.x), y = v.ty(g.y); c.strokeStyle = 'rgba(255,120,60,.9)'; c.lineWidth = 3; c.setLineDash([8, 6]);
+    c.beginPath(); c.arc(x, y, 220 * v.sc, 0, Math.PI * 2); c.stroke(); c.setLineDash([]); return;
+  }
+  const f = Object.assign({ id: 1, rad: FX_RAD[g.k] }, g, g.k === 'rail' ? railFrom(g.x, g.y) : {});
+  drawFx(c, v, f, time, false, true);
+  c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.arc(v.tx(g.x), v.ty(g.y), 5, 0, Math.PI * 2); c.stroke();
+}
+function packStones(list){ return list.filter(s => !s.gone).map(s => [s.id, s.o, Math.round(s.x * 10) / 10, Math.round(s.y * 10) / 10, Math.round(s.r * 10) / 10, s.fall == null ? -1 : Math.round(s.fall * 100) / 100, s.mod || 0]); }
+const unpack = a => ({ id: a[0], o: a[1], x: a[2], y: a[3], r: a[4], f: a[5], mod: a[6] || null });
+
+/* ---------------- 첫 화면 ---------------- */
+const LOGO = `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="lg1" cx=".35" cy=".3"><stop offset="0" stop-color="#ff9a8c"/><stop offset=".5" stop-color="#e8453c"/><stop offset="1" stop-color="#8c1f18"/></radialGradient><radialGradient id="lg2" cx=".35" cy=".3"><stop offset="0" stop-color="#9cc6ff"/><stop offset=".5" stop-color="#2f7de1"/><stop offset="1" stop-color="#163f7a"/></radialGradient></defs><rect x="4" y="4" width="56" height="56" rx="6" fill="#d49c55"/><path d="M14 4v56M24 4v56M34 4v56M44 4v56M54 4v56M4 14h56M4 24h56M4 34h56M4 44h56M4 54h56" stroke="#7a4a22" stroke-opacity=".45" stroke-width="1"/><circle cx="22" cy="40" r="11" fill="url(#lg1)"/><circle cx="45" cy="20" r="9" fill="url(#lg2)"/><path d="M30 33l9-8" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="3 4"/></svg>`;
+function renderHome(prefillCode, errMsg){
+  app.innerHTML = `
+  <div class="home main">
+    <div>
+    <a class="back-home" href="./">← 게임 목록</a>
+    <div class="logo">${LOGO}</div>
+    <h1>알까기</h1>
+    <div class="kicker">당기고, 놓고, 날려라. 마지막까지 판에 남는 돌이 이긴다</div>
+    <p class="muted" style="margin-top:6px">진행자 1명 + 참가자 최대 ${MAX_PLAYERS}명 · 개인전 / 팀전 · 각자 휴대폰으로 조준</p>
+    </div>
+    <div>
+    <div class="card">
+      <h3>참가하기</h3>
+      <label class="field"><span>방 코드</span><input id="j-code" maxlength="5" autocomplete="off" autocapitalize="characters" placeholder="예: K7M2Q" value="${esc(prefillCode || '')}"></label>
+      <label class="field"><span>닉네임</span><input id="j-name" maxlength="8" autocomplete="off" placeholder="최대 8자 (앞 두 글자가 돌에 써져요)" value="${esc(store.get('alk_name') || '')}"></label>
+      <button class="btn-primary wide" id="j-go">입장하기</button>
+      <div class="error" id="j-err">${esc(errMsg || '')}</div>
+    </div>
+    <div class="divider"><span>또는</span></div>
+    ${!prefillCode && savedRoom() ? `<button class="btn-primary wide" id="h-resume" style="margin-bottom:8px">이전 방 이어하기 (${esc(savedRoom().H.code)} · ${savedRoom().H.players.length}명)</button>` : ''}
+    <button class="wide" id="h-create">진행자로 방 만들기</button>
+    </div>
+  </div>`;
+  const go = () => {
+    const code = byId('j-code').value.trim().toUpperCase();
+    const name = byId('j-name').value.trim();
+    if (!/^[A-Z0-9]{5}$/.test(code)) return byId('j-err').textContent = '방 코드 5자리를 입력하세요.';
+    if (!name) return byId('j-err').textContent = '닉네임을 입력하세요.';
+    if (!peerReady()) return;
+    playerJoin(code, name.slice(0, 8));
+  };
+  on('j-go', go);
+  byId('j-name').onkeydown = e => { if (e.key === 'Enter') go(); };
+  on('h-resume', () => { const s = savedRoom(); if (s && peerReady()) startHost(s); });
+  on('h-create', () => { if (peerReady()) startHost(); });
+  if (prefillCode) byId('j-name').focus();
+}
+function renderConnecting(msg){
+  app.innerHTML = `<div class="home"><div class="logo">${LOGO}</div><div class="card center"><div>${esc(msg)}</div><div class="muted small" style="margin-top:6px">잠시만 기다려 주세요</div></div></div>`;
+}
+
+/* ============================================================
+   진행자 (호스트)
+   ============================================================ */
+const H = {
+  peer: null, code: null, players: [], nextId: 1, built: false, mainKey: '',
+  cfg: { mode: 'solo', teams: 2, stones: 0, time: 20, items: true },
+  phase: 'lobby', round: 0, order: [], turnIdx: -1, turn: null, timerEnd: null, timerTotal: 0,
+  stones: [], fx: [], fxSeq: 1, stoneSeq: 1, seat: [], outOrder: [], winners: [], winTeam: null,
+  sim: null, simTimer: null, aim: null, log: [], logSeq: 0, banner: null, aliveBefore: [], shooter: null, resumeTurn: false
+};
+const hp = id => H.players.find(p => p.id === id);
+const hn = id => { const p = hp(id); return p ? p.name : '(나간 사람)'; };
+const inGame = p => p && !p.spect;
+const gamePlayers = () => H.players.filter(inGame);
+const stonesOf = id => H.stones.filter(s => s.o === id && s.fall == null && !s.gone);
+
+function startHost(saved, tries){
+  renderConnecting(saved ? '이전 방을 다시 여는 중...' : '방을 만드는 중...');
+  const code = saved ? saved.H.code : genCode();
+  const peer = new Peer(PREFIX + code);
+  H.peer = peer;
+  peer.on('open', () => {
+    if (H.code) return;   // 신호 서버에 다시 붙은 경우
+    if (saved) restoreRoom(saved);
+    H.code = code;
+    buildHostSkeleton();
+    renderHost(); keepAwake();
+    if (saved) toast('방을 이어서 열었어요. 참가자는 자동으로 다시 들어와요');
+    window.onbeforeunload = e => { e.preventDefault(); e.returnValue = ''; return ''; };
+  });
+  peer.on('connection', conn => {
+    conn.on('data', d => onHostData(conn, d));
+    conn.on('close', () => onHostClose(conn));
+    conn.on('error', () => onHostClose(conn));
+  });
+  peer.on('disconnected', () => { setTimeout(() => { try { if (!peer.destroyed && peer.disconnected) peer.reconnect(); } catch(e){} }, 1500); });
+  peer.on('error', err => {
+    if (!H.code){
+      if (err.type === 'unavailable-id' && saved && (tries || 0) < 20){ peer.destroy(); setTimeout(() => startHost(saved, (tries || 0) + 1), 3000); return; }   // 서버가 이전 연결을 정리할 때까지 기다림
+      if (err.type === 'unavailable-id' && !saved){ peer.destroy(); startHost(); return; }
+      peer.destroy();
+      renderHome('', '방을 만들 수 없어요 (' + err.type + '). 네트워크를 확인하고 다시 시도하세요.');
+      return;
+    }
+    if (err.type === 'peer-unavailable') return;
+    toast('네트워크 알림: ' + err.type);
+  });
+}
+function restoreRoom(s){
+  Object.assign(H, s.H);
+  H.players = H.players.filter(p => !p.left);
+  H.players.forEach(p => { p.conn = null; p.online = false; });
+  if (H.phase === 'aim' && H.cfg.time){ H.timerTotal = H.cfg.time * 1000; H.timerEnd = Date.now() + H.timerTotal + 8000; }   // 다시 들어올 시간을 조금 더 줌
+}
+function hsend(p, msg){ if (p.conn && p.conn.open){ try { p.conn.send(msg); } catch(e){} } }
+function pubPlayers(){
+  return H.players.map(p => ({ id: p.id, name: p.name, online: p.online, ci: p.ci, team: p.team, dead: !!p.dead, spect: !!p.spect, score: p.score, n: stonesOf(p.id).length }));
+}
+function pubFx(){ return H.fx.map(f => ({ id: f.id, k: f.k, x: f.x, y: f.y, rad: f.rad, ax: f.ax, ay: f.ay, bx: f.bx, by: f.by, until: f.until, by_: f.by_ })); }
+function stateFor(p, base){
+  const me = p ? { held: p.held || null, queued: !!p.queued, canDraw: canDraw(p) } : null;
+  return Object.assign({}, base, { me });
+}
+function baseState(){
+  return {
+    t: 'state', phase: H.phase, cfg: H.cfg, round: H.round, turn: H.phase === 'aim' ? H.turn : null, moving: H.phase === 'move',
+    timerLeft: H.timerEnd ? Math.max(0, H.timerEnd - Date.now()) : null, timerTotal: H.timerTotal,
+    players: pubPlayers(), stones: packStones(H.stones), fx: pubFx(), log: H.log.slice(-6), logSeq: H.logSeq,
+    winners: H.winners, winTeam: H.winTeam, outOrder: H.outOrder, phoneSfx: SND.S.phone
+  };
+}
+function broadcast(){ const b = baseState(); H.players.forEach(p => hsend(p, stateFor(p, b))); renderHost(); }
+function hlog(txt, cls){ H.log.push({ n: ++H.logSeq, txt, cls: cls || '' }); if (H.log.length > 40) H.log.shift(); }
+function banner(text, sub, col){ H.banner = { text, sub: sub || '', col: col || '#f2b544', t0: performance.now() }; }
+
+function onHostData(conn, d){
+  if (!d || typeof d !== 'object') return;
+  if (d.t === 'join') return hostJoin(conn, d);
+  const p = H.players.find(x => x.conn === conn); if (!p) return;
+  p.seen = Date.now();
+  if (d.t === 'leave') return hostLeave(p);
+  if (!p.online){ p.online = true; backOnTurn(p); broadcast(); }
+  if (d.t === 'ping'){ p.hb = true; hsend(p, { t: 'hb' }); return; }
+  if (d.t === 'aim'){
+    if (H.phase !== 'aim' || H.turn !== p.id) return;
+    H.aim = { pid: p.id, sid: d.sid, ang: +d.ang || 0, pow: clamp(+d.pow || 0, 0, 1), t: performance.now() };
+  } else if (d.t === 'aimoff'){ if (H.aim && H.aim.pid === p.id) H.aim = null; }
+  else if (d.t === 'shot') hostShot(p, d);
+  else if (d.t === 'draw') hostDraw(p);
+  else if (d.t === 'use') hostUse(p, d);
+  else if (d.t === 'team'){
+    if (H.phase !== 'lobby' || H.cfg.mode !== 'team') return;
+    const t = d.team | 0; if (t < 0 || t >= H.cfg.teams) return; p.team = t; broadcast();
+  }
+}
+function freeColor(){ for (let i = 0; i < COLORS.length; i++) if (!H.players.some(p => p.ci === i)) return i; return 0; }
+function smallestTeam(){ const c = Array(H.cfg.teams).fill(0); H.players.forEach(p => { if (p.team < H.cfg.teams) c[p.team]++; }); return c.indexOf(Math.min(...c)); }
+function hostJoin(conn, d){
+  const name = String(d.name || '').trim().slice(0, 8);
+  const token = String(d.token || '').slice(0, 64);
+  const reject = reason => { try { conn.send({ t: 'reject', reason }); } catch(e){} setTimeout(() => { try { conn.close(); } catch(e){} }, 400); };
+  if (!name) return reject('닉네임을 입력하세요.');
+  let p = token ? H.players.find(x => x.token === token) : null;
+  const same = H.players.find(x => x.name.toLowerCase() === name.toLowerCase());
+  if (!p && same && !same.online){ p = same; p.token = token; }
+  if (p){
+    if (same && same !== p) return reject('이미 사용 중인 닉네임이에요.');
+    if (p.conn && p.conn !== conn){ const old = p.conn; p.conn = null; try { old.close(); } catch(e){} }
+    if (H.phase === 'lobby') p.name = name;
+    p.conn = conn; p.online = true; p.left = false; p.seen = Date.now();
+    backOnTurn(p);
+  } else {
+    if (same) return reject('이미 사용 중인 닉네임이에요.');
+    if (H.players.length >= MAX_PLAYERS){ const idle = H.players.find(x => !x.online && !(H.phase !== 'lobby' && inGame(x))); if (idle) H.players = H.players.filter(x => x !== idle); }   // 나간 사람 자리를 비워 줌
+    if (H.players.length >= MAX_PLAYERS) return reject(`방이 가득 찼어요 (최대 ${MAX_PLAYERS}명).`);
+    p = { id: 'p' + (H.nextId++), name, token, conn, online: true, seen: Date.now(), score: 0, ci: freeColor(), team: smallestTeam(), spect: H.phase !== 'lobby', dead: false, held: null, drawnRound: 0 };
+    H.players.push(p);
+    if (p.spect) hlog(`${name}님이 관전으로 들어왔어요 (다음 판부터 참여)`);
+  }
+  hsend(p, { t: 'welcome', id: p.id, name: p.name, code: H.code });
+  broadcast();
+}
+function onHostClose(conn){
+  const p = H.players.find(x => x.conn === conn); if (!p) return;
+  p.conn = null; p.online = false; p.offAt = Date.now(); offOnTurn(p); broadcast();
+}
+function hostKick(id){
+  const p = hp(id); if (!p) return;
+  if (!confirm(`${p.name}님을 내보낼까요?`)) return;
+  hsend(p, { t: 'kicked' });
+  const c = p.conn; p.conn = null;
+  setTimeout(() => { try { c && c.close(); } catch(e){} }, 300);
+  H.players = H.players.filter(x => x !== p);
+  broadcast();
+}
+function shuffleTeams(){
+  const ps = shuffle(H.players); ps.forEach((p, i) => p.team = i % H.cfg.teams); broadcast();
+}
+
+/* ----- 게임 시작 / 배치 ----- */
+function canStart(){
+  const gp = H.players.filter(p => p.online);
+  if (gp.length < MIN_PLAYERS) return `최소 ${MIN_PLAYERS}명이 필요해요`;
+  if (H.cfg.mode === 'team'){
+    const ts = new Set(gp.map(p => p.team));
+    if (ts.size < 2) return '팀전은 2팀 이상에 사람이 있어야 해요';
+  }
+  return '';
+}
+function hostStart(){
+  const why = canStart(); if (why) return toast(why);
+  SND.unlock();
+  H.players = H.players.filter(p => !p.left);
+  // 접속이 끊긴 사람은 이번 판 관전
+  H.players.forEach(p => { p.spect = !(p.online); p.dead = false; p.held = null; p.queued = null; p.drawnRound = 0; if (H.cfg.mode === 'team' && p.team >= H.cfg.teams) p.team = smallestTeam(); });
+  const gp = gamePlayers();
+  // 자리 배치: 개인전은 무작위, 팀전은 같은 팀끼리 붙어 앉기
+  let seat;
+  if (H.cfg.mode === 'team'){
+    seat = [];
+    for (let t = 0; t < H.cfg.teams; t++) seat.push(...shuffle(gp.filter(p => p.team === t)));
+  } else seat = shuffle(gp);
+  H.seat = seat.map(p => p.id);
+  H.stones = []; H.fx = []; H.stoneSeq = 1; H.outOrder = []; H.winners = []; H.winTeam = null; H.log = []; H.aim = null;
+  const n = seat.length, k = H.stoneN = H.cfg.stones || autoStones(n), rot = Math.random() * Math.PI * 2;
+  seat.forEach((p, i) => {
+    const a = rot + i * Math.PI * 2 / n;
+    for (let j = 0; j < k; j++){
+      const rr = (n <= 3 ? 360 : 385) - j * 88, spread = (k > 1 && n <= 3) ? (j - (k - 1) / 2) * 0.22 : 0;
+      H.stones.push({ id: H.stoneSeq++, o: p.id, x: W / 2 + Math.cos(a + spread) * rr, y: W / 2 + Math.sin(a + spread) * rr, vx: 0, vy: 0, r: R0, fall: null, gone: false, mod: null });
+    }
+  });
+  relax();
+  H.round = 0;
+  hlog(H.cfg.mode === 'team' ? `팀전 시작! ${H.cfg.teams}팀 · 1인당 돌 ${k}개` : `개인전 시작! ${n}명 · 1인당 돌 ${k}개`);
+  banner(H.cfg.mode === 'team' ? '팀전 시작!' : '개인전 시작!', `1인당 돌 ${k}개`);
+  SND.sfx('start');
+  newRound();
+}
+// 라운드 순서: 개인전은 자리 순서대로(매 라운드 시작 사람이 한 칸씩 밀림), 팀전은 팀을 번갈아가며
+function buildOrder(){
+  const R = H.round - 1;
+  const alive = H.seat.filter(id => { const p = hp(id); return p && !p.dead && stonesOf(id).length; });
+  if (!alive.length) return [];
+  if (H.cfg.mode !== 'team'){ const s = R % alive.length; return alive.slice(s).concat(alive.slice(0, s)); }
+  const teams = [];
+  for (let t = 0; t < H.cfg.teams; t++){ const m = alive.filter(id => hp(id).team === t); if (m.length){ const s = R % m.length; teams.push(m.slice(s).concat(m.slice(0, s))); } }
+  const ts = R % teams.length, tl = teams.slice(ts).concat(teams.slice(0, ts));
+  const out = [], mx = Math.max(...tl.map(m => m.length));
+  for (let i = 0; i < mx; i++) tl.forEach(m => { if (m[i]) out.push(m[i]); });
+  return out;
+}
+function newRound(){
+  H.round++;
+  // 기한이 끝난 효과 정리
+  const before = H.fx.length;
+  H.fx = H.fx.filter(f => f.until > H.round);
+  let resized = false;
+  H.stones.forEach(s => { if (s.mod && s.modUntil <= H.round){ s.mod = null; s.r = R0; resized = true; } });
+  if (resized) relax();
+  if (H.round > 1){ hlog(`— ${H.round}라운드 —`); if (before !== H.fx.length) hlog('시간이 지나 일부 아이템 효과가 사라졌어요'); }
+  H.order = buildOrder(); H.turnIdx = -1;
+  if (!H.order.length){ checkEnd(); return; }
+  nextTurn();
+}
+const canPlay = id => { const p = hp(id); return p && !p.dead && stonesOf(id).length > 0; };
+function nextTurn(){
+  H.turnIdx++;
+  while (H.turnIdx < H.order.length && !canPlay(H.order[H.turnIdx])) H.turnIdx++;
+  if (H.turnIdx >= H.order.length) return newRound();
+  beginTurn(H.order[H.turnIdx]);
+}
+function beginTurn(pid){
+  H.phase = 'aim'; H.turn = pid; H.aim = null; H.turnSeq = (H.turnSeq || 0) + 1;
+  const p = hp(pid);
+  H.timerTotal = H.cfg.time ? H.cfg.time * 1000 : 0;
+  H.timerEnd = H.cfg.time ? Date.now() + H.timerTotal : null;
+  if (p && !p.online){ H.timerTotal = p.left || Date.now() - (p.offAt || 0) > 60000 ? 3000 : 10000; H.timerEnd = Date.now() + H.timerTotal; }   // 방금 끊긴 사람은 10초, 오래됐거나 나간 사람은 3초 뒤 넘김
+  SND.sfx('turn');
+  // 돌이 움직이는 동안 예약된 아이템 설치
+  H.players.filter(x => x.queued && x.held && x.dead).forEach(x => { const d = x.queued; x.queued = null; hostUse(x, d); });
+  broadcast();
+}
+// 차례인 사람이 끊기면 10초(나간 사람은 3초) 기다리고, 돌아오면 시간을 처음부터 다시 줌
+function offOnTurn(p){ if (H.phase === 'aim' && H.turn === p.id){ const ms = p.left ? 3000 : 10000, end = Date.now() + ms; if (!H.timerEnd || H.timerEnd > end){ H.timerTotal = ms; H.timerEnd = end; } } }
+function backOnTurn(p){ if (H.phase === 'aim' && H.turn === p.id){ H.timerTotal = H.cfg.time * 1000; H.timerEnd = H.cfg.time ? Date.now() + H.timerTotal : null; } }
+function hostSkip(reason){
+  if (H.phase !== 'aim') return;
+  hlog(`${hn(H.turn)} — ${reason || '차례를 넘겼어요'}`, 'bad');
+  nextTurn();
+}
+
+/* ----- 발사 ----- */
+function hostShot(p, d){
+  if (H.phase !== 'aim' || H.turn !== p.id) return;
+  const s = H.stones.find(z => z.id === d.sid && z.o === p.id && z.fall == null && !z.gone); if (!s) return;
+  const ang = +d.ang, pow = clamp(+d.pow, 0.05, 1); if (!isFinite(ang) || !isFinite(pow)) return;
+  const sp = pow * MAXV;
+  s.vx = Math.cos(ang) * sp; s.vy = Math.sin(ang) * sp;
+  H.shooter = p.id; H.resumeTurn = false;
+  hlog(`${p.name} 발사! (세기 ${Math.round(pow * 100)}%)`);
+  SND.sfx('shoot');
+  startSim();
+}
+function startSim(){
+  H.phase = 'move'; H.timerEnd = null; H.aim = null;
+  H.aliveBefore = gamePlayers().filter(p => !p.dead).map(p => p.id);
+  H.sim = { last: performance.now(), acc: 0, t: 0, sendT: 0, hit: 0, events: [] };
+  clearInterval(H.simTimer); H.simTimer = setInterval(simTick, 16);
+  broadcast();
+}
+function frictionAt(x, y){
+  let ice = false, sand = false;
+  for (const f of H.fx){
+    if (f.k !== 'ice' && f.k !== 'sand') continue;
+    const dx = x - f.x, dy = y - f.y; if (dx * dx + dy * dy < f.rad * f.rad){ if (f.k === 'sand') sand = true; else ice = true; }
+  }
+  return sand ? 3.4 : ice ? 0.2 : 1;
+}
+function collideSeg(s, ax, ay, bx, by, e){
+  const abx = bx - ax, aby = by - ay, t = clamp(((s.x - ax) * abx + (s.y - ay) * aby) / (abx * abx + aby * aby), 0, 1);
+  const cx = ax + abx * t, cy = ay + aby * t, dx = s.x - cx, dy = s.y - cy, d = Math.hypot(dx, dy);
+  if (d >= s.r || d === 0) return 0;
+  const nx = dx / d, ny = dy / d; s.x = cx + nx * s.r; s.y = cy + ny * s.r;
+  const vn = s.vx * nx + s.vy * ny; if (vn >= 0) return 0;
+  s.vx -= (1 + e) * vn * nx; s.vy -= (1 + e) * vn * ny; return -vn;
+}
+function physStep(){
+  const st = H.stones, sim = H.sim, wind = H.fx.find(f => f.k === 'wind');
+  for (const s of st){
+    if (s.gone) continue;
+    if (s.fall != null){ s.fall += DT / 0.55; s.x += s.vx * DT; s.y += s.vy * DT; s.vx *= 0.99; s.vy *= 0.99; if (s.fall >= 1) s.gone = true; continue; }
+    let sp = Math.hypot(s.vx, s.vy); if (!sp) continue;
+    if (wind && sp > 6){ s.vx += wind.ax * DT; s.vy += wind.ay * DT; sp = Math.hypot(s.vx, s.vy); }
+    const dec = DECEL * frictionAt(s.x, s.y) * DT;
+    if (sp <= dec){ s.vx = 0; s.vy = 0; } else { const k = (sp - dec) / sp; s.vx *= k; s.vy *= k; }
+    s.x += s.vx * DT; s.y += s.vy * DT;
+  }
+  const live = st.filter(s => !s.gone && s.fall == null);
+  for (let i = 0; i < live.length; i++){
+    const a = live[i];
+    for (let j = i + 1; j < live.length; j++){
+      const b = live[j], dx = b.x - a.x, dy = b.y - a.y, rr = a.r + b.r, d2 = dx * dx + dy * dy;
+      if (d2 >= rr * rr || d2 === 0) continue;
+      const d = Math.sqrt(d2), nx = dx / d, ny = dy / d, ov = rr - d;
+      const ma = (a.r / R0) ** 2, mb = (b.r / R0) ** 2, tm = ma + mb;
+      a.x -= nx * ov * mb / tm; a.y -= ny * ov * mb / tm; b.x += nx * ov * ma / tm; b.y += ny * ov * ma / tm;
+      const rel = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+      if (rel < 0){
+        const jj = -(1 + 0.9) * rel / (1 / ma + 1 / mb);
+        a.vx -= jj / ma * nx; a.vy -= jj / ma * ny; b.vx += jj / mb * nx; b.vy += jj / mb * ny;
+        sim.hit = Math.max(sim.hit, -rel / 1200);
+      }
+    }
+    for (const f of H.fx){
+      if (f.k === 'bumper'){
+        const dx = a.x - f.x, dy = a.y - f.y, rr = a.r + f.rad, d2 = dx * dx + dy * dy;
+        if (d2 >= rr * rr || d2 === 0) continue;
+        const d = Math.sqrt(d2), nx = dx / d, ny = dy / d;
+        a.x = f.x + nx * rr; a.y = f.y + ny * rr;
+        const vn = a.vx * nx + a.vy * ny;
+        if (vn < 0){ a.vx -= 2 * vn * nx; a.vy -= 2 * vn * ny; }
+        a.vx += nx * 260; a.vy += ny * 260;
+        const sp = Math.hypot(a.vx, a.vy); if (sp > MAXV * 1.1){ a.vx *= MAXV * 1.1 / sp; a.vy *= MAXV * 1.1 / sp; }
+        if (!f.hitT || performance.now() / 1000 - f.hitT > 0.15) sim.events.push('boing');
+        f.hitT = performance.now() / 1000;
+      } else if (f.k === 'rail'){
+        const imp = collideSeg(a, f.ax, f.ay, f.bx, f.by, 0.5);
+        if (imp > 120) sim.events.push('rail');
+      }
+    }
+  }
+  for (const s of live){
+    if (s.x < 0 || s.x > W || s.y < 0 || s.y > W){ s.fall = 0; sim.events.push('fall'); }
+  }
+}
+function simTick(){
+  const sim = H.sim; if (!sim) return;
+  const now = performance.now(), el = Math.min(1, (now - sim.last) / 1000); sim.last = now;
+  sim.acc += el; let n = 0;
+  while (sim.acc >= DT && n < 480){ physStep(); sim.acc -= DT; sim.t += DT; n++; }
+  if (sim.hit > 0.02){ SND.sfx('hit', sim.hit); sim.hit = 0; }
+  if (sim.events.length){ [...new Set(sim.events)].forEach(e => SND.sfx(e)); sim.events = []; }
+  const moving = H.stones.some(s => !s.gone && (s.fall != null || Math.hypot(s.vx, s.vy) > 4));
+  if (now - sim.sendT > 66){ sim.sendT = now; const m = { t: 'pos', s: packStones(H.stones) }; H.players.forEach(p => hsend(p, m)); }
+  if (!moving || sim.t > 16) finishSim();
+}
+function finishSim(){
+  clearInterval(H.simTimer); H.simTimer = null; H.sim = null;
+  H.stones = H.stones.filter(s => !s.gone && s.fall == null);
+  H.stones.forEach(s => { s.vx = 0; s.vy = 0; });
+  // 탈락 판정
+  const outs = [];
+  gamePlayers().forEach(p => { if (!p.dead && !stonesOf(p.id).length){ p.dead = true; outs.push(p); H.outOrder.push(p.id); } });
+  outs.forEach(p => {
+    const by = H.shooter && H.shooter !== p.id && !H.resumeTurn ? `${hn(H.shooter)}의 한 방에 ` : H.resumeTurn ? '지진에 휩쓸려 ' : '';
+    hlog(`💀 ${by}${p.name} 탈락!`, 'bad');
+  });
+  if (outs.length){
+    banner(outs.map(p => p.name).join(', ') + ' 탈락!', H.cfg.items ? '탈락자는 휴대폰에서 뽑기를 할 수 있어요' : '', '#ff6a55');
+    SND.sfx('out');
+  }
+  if (checkEnd()) return;
+  if (H.resumeTurn && canPlay(H.turn)){ H.resumeTurn = false; beginTurn(H.turn); return; }
+  H.resumeTurn = false;
+  nextTurn();
+}
+function checkEnd(){
+  const alive = gamePlayers().filter(p => !p.dead);
+  if (H.cfg.mode === 'team'){
+    const at = [...new Set(alive.map(p => p.team))];
+    if (at.length > 1) return false;
+    let wt = at.length ? at : [...new Set(H.aliveBefore.map(id => hp(id)).filter(Boolean).map(p => p.team))];
+    H.winTeam = wt;
+    H.winners = gamePlayers().filter(p => wt.includes(p.team)).map(p => p.id);
+  } else {
+    if (alive.length > 1) return false;
+    H.winners = alive.length ? [alive[0].id] : H.aliveBefore.slice();
+    H.winTeam = null;
+  }
+  H.winners.forEach(id => { const p = hp(id); if (p) p.score++; });
+  H.phase = 'end'; H.turn = null; H.timerEnd = null;
+  const title = H.cfg.mode === 'team' ? H.winTeam.map(t => TEAMS[t].n).join(' · ') + (H.winTeam.length > 1 ? ' 공동 우승!' : ' 승리!')
+    : H.winners.map(hn).join(', ') + (H.winners.length > 1 ? ' 공동 우승!' : ' 우승!');
+  hlog('🏆 ' + title, 'item'); banner('🏆 ' + title, '', '#f2b544');
+  SND.sfx('fanfare');
+  broadcast();
+  return true;
+}
+// 겹친 돌·범퍼를 속도 없이 살짝 밀어 정리 (판 밖으로는 안 밀림)
+function relax(){
+  for (let it = 0; it < 8; it++){
+    const live = H.stones.filter(s => !s.gone && s.fall == null);
+    for (let i = 0; i < live.length; i++){
+      const a = live[i];
+      for (let j = i + 1; j < live.length; j++){
+        const b = live[j], dx = b.x - a.x, dy = b.y - a.y, rr = a.r + b.r + 0.5, d = Math.hypot(dx, dy) || 0.01;
+        if (d >= rr) continue;
+        const ov = (rr - d) / 2, nx = dx / d, ny = dy / d; a.x -= nx * ov; a.y -= ny * ov; b.x += nx * ov; b.y += ny * ov;
+      }
+      H.fx.forEach(f => { if (f.k !== 'bumper') return; const dx = a.x - f.x, dy = a.y - f.y, rr = a.r + f.rad + 0.5, d = Math.hypot(dx, dy) || 0.01; if (d < rr){ a.x = f.x + dx / d * rr; a.y = f.y + dy / d * rr; } });
+      a.x = clamp(a.x, 2, W - 2); a.y = clamp(a.y, 2, W - 2);
+    }
+  }
+}
+
+/* ----- 탈락자 뽑기 ----- */
+function canDraw(p){ return !!(p && H.cfg.items && inGame(p) && p.dead && !p.held && (H.phase === 'aim' || H.phase === 'move') && p.drawnRound !== H.round); }
+function rollItem(){ const ks = Object.keys(ITEMS); let r = Math.random() * ks.reduce((a, k) => a + ITEMS[k].w, 0); for (const k of ks){ r -= ITEMS[k].w; if (r < 0) return k; } return 'dud'; }
+function hostDraw(p){
+  if (!canDraw(p)) return;
+  const k = rollItem(); p.drawnRound = H.round;
+  if (k === 'dud'){ hlog(`${p.name}의 뽑기: 💨 꽝!`, 'item'); hsend(p, { t: 'drew', k }); broadcast(); return; }
+  p.held = { k };
+  hlog(`${p.name}님이 뽑기에서 ${ITEMS[k].em} ${josa(ITEMS[k].name, '을', '를')} 뽑았어요`, 'item');
+  hsend(p, { t: 'drew', k });
+  SND.sfx('roll');
+  broadcast();
+}
+function addFx(f){
+  f.id = H.fxSeq++;
+  if (f.k === 'wind') H.fx = H.fx.filter(z => z.k !== 'wind');
+  H.fx.push(f);
+  while (H.fx.length > 10) H.fx.shift();
+}
+function hostUse(p, d){
+  const fail = msg => hsend(p, { t: 'err', msg });
+  if (!p.held || !p.dead) return;
+  if (H.phase === 'move' && p.held.k !== 'quake'){
+    // 돌이 움직이는 중이면 예약해 두었다가 멈추는 즉시 설치
+    p.queued = d; hsend(p, { t: 'err', msg: '예약했어요! 돌이 멈추면 바로 설치돼요' }); broadcast(); return;
+  }
+  if (H.phase !== 'aim') return fail(p.held.k === 'quake' ? '지진은 돌이 멈춘 뒤에 쓸 수 있어요' : '지금은 쓸 수 없어요');
+  p.queued = null;
+  const k = p.held.k, def = ITEMS[k], until = H.round + def.dur + 1;
+  const x = clamp(+d.x || 0, 0, W), y = clamp(+d.y || 0, 0, W);
+  let msg = '';
+  if (k === 'bumper' || k === 'fog' || k === 'ice' || k === 'sand'){
+    if (k === 'bumper' && H.fx.some(f => f.k === 'bumper' && Math.hypot(f.x - x, f.y - y) < BUMPER_R * 2.2)) return fail('다른 범퍼와 너무 가까워요');
+    addFx({ k, x, y, rad: FX_RAD[k], until, by_: p.id });
+    if (k === 'bumper') relax();
+    msg = `${def.em} ${p.name} → ${def.name} 설치!`;
+  } else if (k === 'wind'){
+    const ang = +d.ang; if (!isFinite(ang)) return fail('방향을 정해 주세요');
+    addFx({ k, x: W / 2, y: W / 2, ax: Math.cos(ang) * 340, ay: Math.sin(ang) * 340, until, by_: p.id });
+    msg = `${def.em} ${p.name} → 돌풍이 불기 시작했어요!`;
+    SND.sfx('whoosh');
+  } else if (k === 'rail'){
+    addFx(Object.assign({ k, x, y, until, by_: p.id }, railFrom(x, y)));
+    msg = `${def.em} ${p.name} → 가드레일 설치!`;
+  } else if (k === 'grow' || k === 'shrink'){
+    const s = H.stones.find(z => z.id === d.sid && z.fall == null && !z.gone); if (!s) return fail('돌을 골라 주세요');
+    s.mod = k; s.modUntil = until; s.r = R0 * (k === 'grow' ? 1.45 : 0.68); relax();
+    msg = `${def.em} ${p.name} → ${hn(s.o)}의 돌 ${k === 'grow' ? '거대화' : '축소'}!`;
+  } else if (k === 'quake'){
+    let moved = 0;
+    H.stones.forEach(s => {
+      const dx = s.x - x, dy = s.y - y, dd = Math.hypot(dx, dy);
+      if (dd > 220) return; moved++;
+      const a = dd < 1 ? Math.random() * 6.28 : Math.atan2(dy, dx), sp = 520 * (1 - dd / 220 * 0.5);
+      s.vx += Math.cos(a) * sp; s.vy += Math.sin(a) * sp;
+    });
+    p.held = null;
+    hlog(`💥 ${p.name} → 지진 발생!${moved ? '' : ' (주변에 돌이 없었어요)'}`, 'item'); banner('💥 지진!', p.name + '의 뽑기', '#ff8a4a');
+    SND.sfx('quake');
+    if (moved){ H.shooter = null; H.resumeTurn = true; startSim(); } else broadcast();
+    return;
+  } else return;
+  p.held = null;
+  hlog(msg, 'item'); banner(msg, '', '#ffd27a');
+  SND.sfx(k === 'wind' ? 'whoosh' : 'place');
+  broadcast();
+}
+
+/* ----- 진행자 화면 ----- */
+const A = { key: null, sec: null, tEnd: null, count: null, buzz: false };
+function sndUI(){
+  const b = byId('h-bgm'), s = byId('h-sfx'), ph = byId('h-phone'), v = byId('h-vol'); if (!b) return;
+  b.textContent = '🎵 배경음 ' + (SND.S.bgm ? 'ON' : 'OFF'); b.classList.toggle('off', !SND.S.bgm);
+  s.textContent = '🔊 효과음 ' + (SND.S.sfx ? 'ON' : 'OFF'); s.classList.toggle('off', !SND.S.sfx);
+  ph.textContent = '📱 참가자 폰 ' + (SND.S.phone ? 'ON' : 'OFF'); ph.classList.toggle('off', !SND.S.phone);
+  v.value = Math.round(SND.S.vol * 100);
+}
+function bindSnd(){
+  on('h-bgm', () => { SND.unlock(); SND.setBgm(!SND.S.bgm); sndUI(); });
+  on('h-sfx', () => { SND.unlock(); SND.setSfx(!SND.S.sfx); sndUI(); if (SND.S.sfx) SND.sfx('turn'); });
+  on('h-phone', () => { SND.setPhone(!SND.S.phone); sndUI(); broadcast(); toast(SND.S.phone ? '참가자 휴대폰에서도 효과음이 나요' : '참가자 휴대폰 효과음을 껐어요'); });
+  on('h-vol', e => SND.setVol(e.target.value / 100), 'oninput');
+  sndUI();
+}
+function hostAudio(){
+  SND.bgm(H.phase === 'lobby' ? 'bounce' : H.phase === 'end' ? null : 'focus');
+  const n = H.players.filter(p => p.online).length; if (A.count != null && n > A.count) SND.sfx('join'); A.count = n;
+}
+function timerSound(end){
+  if (end !== A.tEnd){ A.tEnd = end; A.sec = null; A.buzz = false; }
+  if (!end) return;
+  const left = end - Date.now();
+  if (left > 0 && left <= 5000){ const s = Math.ceil(left / 1000); if (s !== A.sec){ A.sec = s; SND.sfx('tick'); } }
+  else if (left <= 0 && !A.buzz){ A.buzz = true; SND.sfx('buzzer'); }
+}
+function buildHostSkeleton(){
+  H.built = true; H.mainKey = '';
+  SND.preload();   // 배경음악 파일은 진행자 화면에서만 불러옴
+  app.innerHTML = `<div id="h-root">
+    <header class="topbar">
+      <div class="brand"><span style="width:30px;height:30px;display:inline-block">${LOGO}</span>알까기 <span class="tag">진행자</span></div>
+      <div class="top-right"><span class="muted small">방 코드</span><b class="code-pill">${H.code}</b><span class="snd"><button id="h-bgm" class="small-btn"></button><button id="h-sfx" class="small-btn"></button><input type="range" id="h-vol" min="0" max="100" title="볼륨"><button id="h-phone" class="small-btn" title="켜면 참가자 휴대폰에서도 효과음이 나요"></button></span><button id="h-qrbtn" class="small-btn">참가 QR</button></div>
+    </header>
+    <main id="h-main"></main>
+  </div>`;
+  bindSnd();
+  on('h-qrbtn', () => {
+    const m = document.createElement('div'); m.className = 'modal';
+    m.innerHTML = `<div class="modal-box"><div class="qr" id="m-qr"></div><div class="bigcode">${H.code}</div><div class="url">${esc(joinUrl(H.code))}</div><button class="wide" id="m-close">닫기</button></div>`;
+    document.body.appendChild(m); makeQR(byId('m-qr'), joinUrl(H.code));
+    m.onclick = e => { if (e.target === m || e.target.id === 'm-close') m.remove(); };
+  });
+  setInterval(hostBeat, 3000);
+  setInterval(hostTick, 200);
+  requestAnimationFrame(hostFrame);
+  window.addEventListener('resize', sizeHostCanvas);
+}
+function segHtml(id, opts, cur){ return `<div class="seg" id="${id}">${opts.map(([v, l]) => `<button data-v="${v}" class="${String(v) === String(cur) ? 'sel' : ''}">${l}</button>`).join('')}</div>`; }
+function hostMainHtml(){
+  if (H.phase === 'lobby'){
+    const c = H.cfg;
+    return `<div class="lobby-grid">
+      <div>
+        <div class="card join-card">
+          <div class="qr" id="h-qr"></div>
+          <div class="join-info">
+            <div class="label">휴대폰으로 QR을 찍거나 방 코드를 입력하세요</div>
+            <div class="bigcode">${H.code}</div>
+            <div class="url">${esc(joinUrl(H.code))}</div>
+            <button class="small-btn" id="h-copy">링크 복사</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>게임 설정</h3>
+          <div class="set-row"><div class="label">모드</div>${segHtml('s-mode', [['solo', '🙋 개인전'], ['team', '🤝 팀전']], c.mode)}</div>
+          <div class="set-row ${c.mode === 'team' ? '' : 'hidden'}"><div class="label">팀 수</div>${segHtml('s-teams', [[2, '2팀'], [3, '3팀'], [4, '4팀']], c.teams)}</div>
+          <div class="set-row"><div class="label">1인당 돌 개수</div>${segHtml('s-stones', [[0, '자동'], [1, '1개'], [2, '2개'], [3, '3개']], c.stones)}${c.stones ? '' : '<div class="muted small" style="margin-top:6px">2~3명은 3개, 4~6명은 2개, 7명부터 1개로 시작해요</div>'}</div>
+          <div class="set-row"><div class="label">조준 제한시간</div>${segHtml('s-time', [[15, '15초'], [20, '20초'], [30, '30초'], [0, '무제한']], c.time)}</div>
+          <div class="set-row"><div class="label">탈락자 뽑기 (라운드마다 1번)</div>${segHtml('s-items', [[1, '켜기'], [0, '끄기']], c.items ? 1 : 0)}</div>
+        </div>
+        <div class="card">
+          <h3>게임 방법</h3>
+          <ul class="howto">
+            <li>차례가 오면 휴대폰 화면에서 <b>내 돌을 뒤로 당겼다 놓으면</b> 반대쪽으로 날아가요. 많이 당길수록 세게!</li>
+            <li>판 밖으로 떨어진 돌은 사라져요. <b>돌이 하나도 안 남으면 탈락</b>.</li>
+            <li>${c.mode === 'team' ? '<b>마지막까지 돌이 남은 팀이 승리</b>. 팀끼리 번갈아 쏴요.' : '<b>마지막까지 돌이 남은 한 명이 우승</b>.'}</li>
+            <li>탈락자는 라운드마다 <b>뽑기 1번</b> — 판에 아이템을 깔아서 ${c.mode === 'team' ? '아군을 돕거나 적을 방해할 수 있어요' : '판을 뒤흔들 수 있어요'}.</li>
+          </ul>
+          <div class="items-grid">${Object.values(ITEMS).map(it => `<div>${it.em} <b>${it.name}</b><br>${esc(it.desc)}</div>`).join('')}</div>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="side-head"><h3>참가자</h3><span id="h-count" class="muted small"></span></div>
+          ${c.mode === 'team' ? '<div class="muted small" style="margin-bottom:6px">색 동그라미를 눌러 팀을 바꿀 수 있어요 (참가자도 휴대폰에서 고를 수 있어요)</div>' : ''}
+          <ul class="plist" id="h-plist"></ul>
+          ${c.mode === 'team' ? '<div class="row" style="margin-top:0"><button class="small-btn" id="h-shuffle">팀 섞기</button></div>' : ''}
+        </div>
+        <button class="btn-primary wide" id="h-start" style="font-size:18px;padding:15px">게임 시작</button>
+        <div class="muted small center" id="h-starthint" style="margin-top:6px"></div>
+      </div>
+    </div>`;
+  }
+  return `<div class="game-grid">
+    <div class="boardwrap" id="h-wrap"><canvas id="h-cv"></canvas></div>
+    <aside>
+      <div class="card turn-card" id="h-turn"></div>
+      <div class="card">
+        <div class="side-head"><h3>참가자</h3><span class="muted small" id="h-roundinfo"></span></div>
+        <ul class="plist" id="h-plist"></ul>
+        <div class="fxlist" id="h-fx"></div>
+      </div>
+      <div class="card"><h3>기록</h3><ul class="log" id="h-log"></ul></div>
+      <div class="row">
+        <button class="small-btn" id="h-skip">턴 넘기기</button>
+        <button class="small-btn btn-danger" id="h-stop">게임 중단</button>
+      </div>
+    </aside>
+  </div>`;
+}
+function bindHostMain(){
+  if (H.phase === 'lobby'){
+    makeQR(byId('h-qr'), joinUrl(H.code));
+    on('h-copy', () => copyText(joinUrl(H.code)));
+    const seg = (id, fn) => { const el = byId(id); if (el) el.onclick = e => { const b = e.target.closest('button'); if (!b) return; fn(b.dataset.v); H.mainKey = ''; broadcast(); }; };
+    seg('s-mode', v => { H.cfg.mode = v; if (v === 'team') H.players.forEach(p => { if (p.team >= H.cfg.teams) p.team = smallestTeam(); }); });
+    seg('s-teams', v => { H.cfg.teams = +v; H.players.forEach(p => { if (p.team >= H.cfg.teams) p.team = smallestTeam(); }); });
+    seg('s-stones', v => H.cfg.stones = +v);
+    seg('s-time', v => H.cfg.time = +v);
+    seg('s-items', v => H.cfg.items = v === '1');
+    on('h-start', hostStart);
+    on('h-shuffle', shuffleTeams);
+    byId('h-plist').onclick = e => {
+      const k = e.target.closest('[data-kick]'); if (k) return hostKick(k.dataset.kick);
+      const t = e.target.closest('[data-team]'); if (t){ const p = hp(t.dataset.pid); if (p){ p.team = +t.dataset.team; broadcast(); } }
+    };
+  } else {
+    on('h-skip', () => { if (H.phase === 'aim') hostSkip('진행자가 차례를 넘겼어요'); else toast('돌이 멈춘 뒤에 넘길 수 있어요'); });
+    on('h-stop', () => { if (H.phase === 'end' || confirm('게임을 중단하고 대기실로 돌아갈까요?')) hostLobby(); });
+    sizeHostCanvas();
+  }
+}
+function hostLobby(){
+  H.players = H.players.filter(p => !p.left);
+  clearInterval(H.simTimer); H.simTimer = null; H.sim = null;
+  Object.assign(H, { phase: 'lobby', round: 0, order: [], turn: null, timerEnd: null, stones: [], fx: [], winners: [], winTeam: null, aim: null, banner: null });
+  H.players.forEach(p => { p.spect = false; p.dead = false; p.held = null; p.queued = null; });
+  broadcast();
+}
+function hostRematch(){ hostLobby(); hostStart(); }
+function sizeHostCanvas(){
+  const wrap = byId('h-wrap'), cv = byId('h-cv'); if (!wrap || !cv) return;
+  const top = wrap.getBoundingClientRect().top;
+  const S = Math.max(320, Math.floor(Math.min(wrap.clientWidth, window.innerHeight - Math.max(0, top) - 16)));
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = Math.round(S * dpr); cv.height = Math.round(S * dpr); cv.style.width = S + 'px'; cv.style.height = S + 'px';
+  H.cvS = S; H.dpr = dpr;
+}
+function hostFrame(){
+  requestAnimationFrame(hostFrame);
+  const cv = byId('h-cv'); if (!cv || !H.cvS) return;
+  const c = cv.getContext('2d'), now = performance.now(), time = now / 1000;
+  const pmap = {}; H.players.forEach(p => pmap[p.id] = p);
+  const stones = H.stones.filter(s => !s.gone).map(s => ({ id: s.id, o: s.o, x: s.x, y: s.y, r: s.r, f: s.fall == null ? -1 : s.fall, mod: s.mod }));
+  const aim = H.phase === 'aim' && H.aim && H.aim.pid === H.turn && now - H.aim.t < 2500 ? H.aim : null;
+  renderBoard(c, H.cvS, H.dpr, { stones, fx: H.fx, pmap, mode: H.cfg.mode, turn: H.phase === 'aim' ? H.turn : null, time, aim });
+  // 큰 안내 문구
+  const b = H.banner;
+  if (b){
+    const t = (now - b.t0) / 1000; if (t > 2.6){ H.banner = null; return; }
+    const S = H.cvS, a = t < 0.2 ? t / 0.2 : t > 2.2 ? (2.6 - t) / 0.4 : 1, sc = t < 0.2 ? 1.3 - t * 1.5 : 1;
+    c.save(); c.globalAlpha = a; c.fillStyle = 'rgba(15,10,6,.72)'; c.fillRect(0, S * 0.4, S, S * (b.sub ? 0.2 : 0.15));
+    c.translate(S / 2, S * (b.sub ? 0.475 : 0.475)); c.scale(sc, sc);
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = b.col;
+    let fs = Math.round(S * 0.075); c.font = `400 ${fs}px "Black Han Sans",sans-serif`;
+    while (c.measureText(b.text).width > S * 0.92 && fs > 14){ fs -= 2; c.font = `400 ${fs}px "Black Han Sans",sans-serif`; }
+    c.fillText(b.text, 0, 0);
+    if (b.sub){ c.fillStyle = '#f5ecdc'; c.font = `700 ${Math.round(S * 0.028)}px "Gothic A1",sans-serif`; c.fillText(b.sub, 0, S * 0.06); }
+    c.restore();
+  }
+}
+function hostTick(){
+  if (H.phase === 'aim' && H.timerEnd && Date.now() > H.timerEnd){
+    const p = hp(H.turn);
+    hostSkip(p && !p.online ? '접속이 끊겨 건너뛰었어요' : '시간 초과!');
+    return;
+  }
+  timerSound(H.phase === 'aim' && hp(H.turn) && hp(H.turn).online ? H.timerEnd : null);
+  updateTimerUI();
+}
+function updateTimerUI(){
+  const t = byId('h-timer'), bar = byId('h-tbar'); if (!t) return;
+  if (!H.timerEnd){ t.textContent = H.phase === 'aim' ? '∞' : ''; if (bar) bar.firstChild.style.width = '100%'; return; }
+  const left = Math.max(0, H.timerEnd - Date.now()), s = Math.ceil(left / 1000);
+  t.textContent = s; t.classList.toggle('low', s <= 5);
+  if (bar){ bar.firstChild.style.width = (left / H.timerTotal * 100) + '%'; bar.classList.toggle('low', s <= 5); }
+}
+function pipsHtml(n, total){ return '●'.repeat(n) + '○'.repeat(Math.max(0, total - n)); }
+function renderHost(){
+  if (!H.built) return;
+  saveRoom();
+  hostAudio();
+  const key = H.phase === 'lobby' ? 'lobby|' + H.cfg.mode + H.cfg.teams + H.cfg.stones + H.cfg.time + H.cfg.items : 'game';
+  if (key !== H.mainKey){ H.mainKey = key; byId('h-main').innerHTML = hostMainHtml(); bindHostMain(); }
+  const mode = H.cfg.mode;
+  if (H.phase === 'lobby'){
+    const why = canStart(), b = byId('h-start');
+    b.disabled = !!why;
+    byId('h-starthint').textContent = why || `${H.players.filter(p => p.online).length}명으로 시작합니다`;
+    byId('h-count').textContent = `${H.players.filter(p => p.online).length} 접속 / ${H.players.length}명 (최대 ${MAX_PLAYERS})`;
+    byId('h-plist').innerHTML = H.players.length ? H.players.map(p => `<li class="${p.online ? '' : 'off'}">
+      <span class="dot ${p.online ? 'on' : ''}"></span><span class="sw" style="background:${pColor(p, mode)}"></span>
+      <span class="pname">${esc(p.name)}</span>
+      ${mode === 'team' ? `<span class="tpick">${TEAMS.slice(0, H.cfg.teams).map((t, i) => `<button data-pid="${p.id}" data-team="${i}" class="${p.team === i ? 'sel' : ''}" style="background:${t.c}" title="${t.n}"></button>`).join('')}</span>` : ''}
+      <span class="score" title="우승 횟수">${p.score}</span><button class="x" data-kick="${p.id}" title="내보내기">✕</button></li>`).join('')
+      : '<li class="muted small">아직 아무도 없어요. QR이나 링크를 공유하세요!</li>';
+    return;
+  }
+  // 게임 중
+  const tc = byId('h-turn');
+  if (H.phase === 'end'){
+    const ranks = rankList(); tc.dataset.k = '';
+    tc.innerHTML = `<div class="center"><div class="label">경기 종료</div>
+      <div class="result-title">${esc(H.cfg.mode === 'team' ? H.winTeam.map(t => TEAMS[t].n).join(' · ') + ' 승리!' : H.winners.map(hn).join(', ') + ' 우승!')}</div></div>
+      <ol class="ranks">${ranks.map(r => `<li class="${r.win ? 'win' : ''}"><span class="rk">${r.rank}위</span><span class="sw" style="background:${pColor(hp(r.id), mode)}"></span><span class="pname">${esc(hn(r.id))}</span></li>`).join('')}</ol>
+      <div class="row"><button class="btn-primary" id="h-again">같은 설정으로 한 판 더</button><button id="h-tolobby">대기실로</button></div>`;
+    on('h-again', hostRematch); on('h-tolobby', hostLobby);
+  } else {
+    const p = hp(H.turn), moving = H.phase === 'move';
+    const key2 = H.phase + '|' + H.turn + '|' + H.round;
+    if (tc.dataset.k !== key2){
+      tc.dataset.k = key2;
+      tc.innerHTML = moving
+        ? `<div class="label">${H.round}라운드</div><div class="who">돌이 움직이는 중…</div>`
+        : `<div class="label">${H.round}라운드 · 지금 차례 ${mode === 'team' && p ? '· ' + TEAMS[p.team].n : ''}</div>
+           <div class="who"><span class="sw" style="background:${pColor(p, mode)}"></span>${esc(p ? p.name : '')}</div>
+           <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-top:6px"><span class="muted small">${p && !p.online ? '접속 끊김 — 곧 넘어가요' : '휴대폰에서 조준하는 중'}</span><span class="timer" id="h-timer"></span></div>
+           <div class="tbar" id="h-tbar"><i></i></div>`;
+    }
+    updateTimerUI();
+  }
+  byId('h-roundinfo').textContent = H.phase === 'end' ? '' : `${H.round}라운드`;
+  const gp = gamePlayers(), list = mode === 'team' ? gp.slice().sort((a, b) => a.team - b.team) : gp;
+  byId('h-plist').innerHTML = list.map(p => {
+    const n = stonesOf(p.id).length;
+    const st = p.dead ? (p.held ? `<span class="badge">${ITEMS[p.held.k].em} 들고 있음</span>` : '<span class="badge dead">탈락</span>') : `<span class="pips" style="color:${pColor(p, mode)}">${pipsHtml(n, H.stoneN)}</span>`;
+    return `<li class="${p.dead ? 'dead' : ''} ${p.online ? '' : 'off'} ${p.id === H.turn && H.phase === 'aim' ? 'cur' : ''}"><span class="dot ${p.online ? 'on' : ''}"></span><span class="sw" style="background:${pColor(p, mode)}"></span><span class="pname">${esc(p.name)}</span>${st}<span class="score" title="우승 횟수">${p.score}</span></li>`;
+  }).join('');
+  byId('h-fx').innerHTML = H.fx.map(f => `<span>${ITEMS[f.k].em} ${ITEMS[f.k].name} · ${f.until - H.round <= 1 ? '이번 라운드까지' : (f.until - H.round - 1) + '라운드 더'}</span>`).join('');
+  byId('h-log').innerHTML = H.log.slice().reverse().map(l => `<li class="${l.cls}">${esc(l.txt)}</li>`).join('');
+}
+function rankList(){
+  const winners = new Set(H.winners), out = [];
+  const gp = gamePlayers();
+  gp.filter(p => winners.has(p.id)).forEach(p => out.push({ id: p.id, rank: 1, win: true }));
+  // 나머지는 늦게 떨어진 순
+  const rest = H.outOrder.slice().reverse().filter(id => !winners.has(id));
+  let r = out.length + 1; rest.forEach(id => out.push({ id, rank: r++, win: false }));
+  return out;
+}
+
+/* ============================================================
+   참가자
+   ============================================================ */
+const P = {
+  peer: null, conn: null, code: '', name: '', id: null, joined: false, kicked: false, retries: 0, welcomeTimer: null,
+  state: null, built: false, panelKey: '', view: {}, cvS: 0, dpr: 1, aim: null, ghost: null, aimSent: 0, logSeq: 0, rolling: null,
+  timerEnd: null
+};
+function getToken(){
+  let t = store.get('alk_token');
+  if (!t){ t = Math.random().toString(36).slice(2) + Date.now().toString(36); store.set('alk_token', t); }
+  return t;
+}
+function psend(msg){ if (P.conn && P.conn.open){ try { P.conn.send(msg); } catch(e){} } }
+function playerJoin(code, name){
+  P.code = code; P.name = name; P.kicked = false; P.retries = 0;
+  if (!P.joined) renderConnecting('방에 연결하는 중...');
+  connectPlayer();
+}
+function connectPlayer(){
+  try { if (P.peer) P.peer.destroy(); } catch(e){}
+  P.conn = null;
+  const peer = new Peer(); P.peer = peer;
+  let settled = false;
+  const fail = reason => { if (settled) return; settled = true; clearTimeout(P.welcomeTimer); onPlayerConnFail(reason); };
+  clearTimeout(P.welcomeTimer);
+  P.welcomeTimer = setTimeout(() => fail('timeout'), 15000);
+  peer.on('open', () => {
+    const conn = peer.connect(PREFIX + P.code, { reliable: true, serialization: 'json' });
+    P.conn = conn;
+    conn.on('open', () => psend({ t: 'join', name: P.name, token: getToken() }));
+    conn.on('data', d => {
+      if (d && (d.t === 'welcome' || d.t === 'reject')){ settled = true; clearTimeout(P.welcomeTimer); }
+      onPlayerData(d);
+    });
+    conn.on('close', () => { if (P.conn === conn) onPlayerConnLost(); });
+    conn.on('error', () => {});
+  });
+  peer.on('error', err => {
+    if (err.type === 'peer-unavailable') fail('unavailable');
+    else if (['network','server-error','socket-error','socket-closed','browser-incompatible','webrtc','unavailable-id'].includes(err.type)) fail(err.type);
+  });
+}
+function onPlayerConnFail(reason){
+  if (P.kicked) return;
+  if (P.joined){ scheduleReconnect(); return; }
+  try { P.peer && P.peer.destroy(); } catch(e){}
+  const msg = reason === 'unavailable' ? '방을 찾을 수 없어요. 방 코드를 확인하거나, 진행자의 방이 열려 있는지 확인하세요.'
+    : reason === 'timeout' ? '연결 시간이 초과됐어요. 네트워크를 확인하고 다시 시도하세요.'
+    : '연결 오류가 발생했어요 (' + reason + '). 잠시 후 다시 시도하세요.';
+  store.del('alk_room');
+  renderHome(P.code, msg);
+}
+function onPlayerConnLost(){ if (P.kicked || !P.joined) return; scheduleReconnect(); }
+function scheduleReconnect(){
+  setConn(false);
+  P.retries++;
+  if (P.retries > 40){ const w = byId('p-connwarn'); if (w) w.innerHTML = '연결이 끊어졌어요. <button class="small-btn" onclick="P.retries=0;connectPlayer()">다시 연결</button>'; return; }
+  clearTimeout(P.recT); P.recT = setTimeout(() => { if (!P.kicked && P.joined) connectPlayer(); }, 2000);
+}
+function setConn(ok){
+  const d = byId('p-conn'); if (d) d.classList.toggle('on', ok);
+  const w = byId('p-connwarn'); if (w){ w.classList.toggle('hidden', ok); if (!ok) w.textContent = '연결이 끊어졌어요. 다시 연결하는 중…'; }
+}
+function onPlayerData(d){
+  if (!d || typeof d !== 'object') return;
+  P.seen = Date.now();
+  if (d.t === 'hb'){ P.hb = true; return; }
+  if (d.t === 'welcome'){
+    P.id = d.id; P.name = d.name; P.joined = true; P.retries = 0; keepAwake(); psend({ t: 'ping' });
+    store.set('alk_room', P.code); store.set('alk_name', P.name);
+    if (!P.built) buildPlayerSkeleton();
+    setConn(true);
+  } else if (d.t === 'reject'){
+    const c = P.conn; P.conn = null; P.joined = false;
+    try { c && c.close(); P.peer && P.peer.destroy(); } catch(e){}
+    store.del('alk_room'); P.built = false;
+    renderHome(P.code, d.reason);
+  } else if (d.t === 'kicked'){
+    P.kicked = true; P.joined = false; P.built = false;
+    try { P.peer && P.peer.destroy(); } catch(e){}
+    store.del('alk_room');
+    app.innerHTML = `<div class="home"><div class="logo">${LOGO}</div><div class="card center"><div>진행자가 방에서 내보냈어요.</div><button class="wide" style="margin-top:12px" id="k-home">처음으로</button></div></div>`;
+    on('k-home', () => renderHome(''));
+  } else if (d.t === 'state'){
+    const prev = P.state; P.state = d;
+    P.timerEnd = d.timerLeft != null ? Date.now() + d.timerLeft : null;
+    syncStones(d.stones, !prev || prev.phase !== d.phase || !d.moving);
+    playerAudio(prev, d);
+    if (d.logSeq > P.logSeq){ const fresh = d.log.filter(l => l.n > P.logSeq && (l.cls === 'bad' || l.cls === 'item')); if (P.logSeq && fresh.length) toast(fresh[fresh.length - 1].txt); P.logSeq = d.logSeq; }
+    if (!d.me || !d.me.held) P.ghost = null;
+    if (d.turn !== P.id) P.aim = null;
+    renderPlayer();
+  } else if (d.t === 'pos'){
+    syncStones(d.s, false);
+  } else if (d.t === 'drew'){
+    P.rolling = { k: d.k, t0: Date.now() };
+    if (P.state && P.state.phoneSfx){ SND.sfx('roll'); SND.sfx('item'); }
+    P.panelKey = ''; renderPlayer();
+    setTimeout(() => { P.rolling = null; P.panelKey = ''; renderPlayer(); }, 900);
+  } else if (d.t === 'err'){
+    toast(d.msg);
+  }
+}
+// 진행자에게서 받은 돌 위치를 목표로 두고, 화면에서는 부드럽게 따라감
+function syncStones(arr, snap){
+  const seen = {};
+  (arr || []).forEach(a => {
+    const s = unpack(a); seen[s.id] = 1;
+    const v = P.view[s.id];
+    if (!v || snap){ P.view[s.id] = Object.assign({ cx: s.x, cy: s.y }, s); }
+    else Object.assign(v, { x: s.x, y: s.y, r: s.r, f: s.f, o: s.o, mod: s.mod });
+  });
+  Object.keys(P.view).forEach(id => { if (!seen[id]) delete P.view[id]; });
+}
+const PC = window.matchMedia('(min-width:900px) and (pointer:fine)');   // PC 가로 배치 조건 (CSS와 같은 값)
+function buildPlayerSkeleton(){
+  P.built = true; P.panelKey = '';
+  app.innerHTML = `<div class="player" id="p-root">
+    <header class="topbar">
+      <div class="brand"><span class="dot on" id="p-conn" style="display:inline-block;margin-right:4px"></span><span id="p-me"></span></div>
+      <div class="muted small">방 ${esc(P.code)}</div>
+    </header>
+    <div class="conn-warn hidden" id="p-connwarn"></div>
+    <div class="pcol pc-l">
+    <div class="pstatus" id="p-status"></div>
+    <div id="p-panel"></div>
+    <details class="card" id="p-people" ${PC.matches ? 'open' : ''}><summary>참가자 <span id="p-count"></span>명</summary><ul class="plist-player" id="p-list"></ul>
+      <button class="small-btn" id="p-leave" style="margin-top:12px">방 나가기</button></details>
+    </div>
+    <div class="pcol pc-m">
+    <div class="pboard" id="p-wrap"><canvas id="p-cv"></canvas></div>
+    <div class="tbar hidden" id="p-tbar" style="margin-bottom:10px"><i></i></div>
+    </div>
+  </div>`;
+  on('p-leave', () => {
+    if (!confirm('방에서 나갈까요?')) return;
+    psend({ t: 'leave' });
+    P.kicked = true; P.joined = false; P.built = false;
+    { const old = P.peer; P.peer = P.conn = null; setTimeout(() => { try { old && old.destroy(); } catch(e){} }, 400); }
+    store.del('alk_room'); renderHome('');
+  });
+  const cv = byId('p-cv');
+  cv.addEventListener('pointerdown', pDown);
+  cv.addEventListener('pointermove', pMove);
+  cv.addEventListener('pointerup', pUp);
+  cv.addEventListener('pointercancel', () => { if (P.aim){ P.aim = null; psend({ t: 'aimoff' }); } });
+  window.addEventListener('resize', sizePlayerCanvas);
+  sizePlayerCanvas();
+  requestAnimationFrame(playerFrame);
+  setInterval(playerTick, 200);
+}
+function sizePlayerCanvas(){
+  const wrap = byId('p-wrap'), cv = byId('p-cv'); if (!wrap || !cv) return;
+  if (!wrap.clientWidth) return;   // 대기실처럼 판이 숨겨져 있을 때는 건너뜀 (보일 때 다시 계산)
+  const room = PC.matches ? window.innerHeight - (wrap.getBoundingClientRect().top + window.scrollY) - 44 : window.innerHeight - 170;
+  const S = Math.max(260, Math.floor(Math.min(wrap.clientWidth, room)));
+  const dpr = Math.min(3, window.devicePixelRatio || 1);
+  cv.width = Math.round(S * dpr); cv.height = Math.round(S * dpr); cv.style.width = S + 'px'; cv.style.height = S + 'px';
+  P.cvS = S; P.dpr = dpr;
+}
+const meP = () => P.state && P.state.players.find(p => p.id === P.id);
+function myTurn(){ const s = P.state; return s && s.phase === 'aim' && s.turn === P.id; }
+function evWorld(e){ const r = byId('p-cv').getBoundingClientRect(), v = makeView(P.cvS); return { x: v.wx(e.clientX - r.left), y: v.wy(e.clientY - r.top) }; }
+function pDown(e){
+  const w = evWorld(e), s = P.state; if (!s) return;
+  const held = s.me && s.me.held;
+  if (held && s.phase !== 'end'){
+    const k = held.k, def = ITEMS[k];
+    if (def.target === 'stone'){
+      let best = null; Object.values(P.view).forEach(v => { if (v.f >= 0) return; const d = Math.hypot(v.x - w.x, v.y - w.y); if (d < 70 && (!best || d < best.d)) best = { d, id: v.id }; });
+      P.ghost = best ? { k: 'stone', sid: best.id } : P.ghost;
+    } else if (def.target === 'dir'){
+      P.ghost = { k, ang: Math.atan2(w.y - W / 2, w.x - W / 2) };
+    } else P.ghost = { k, x: clamp(w.x, 0, W), y: clamp(w.y, 0, W) };
+    P.dragGhost = def.target !== 'stone';
+    try { byId('p-cv').setPointerCapture(e.pointerId); } catch(err){}
+    updatePanelButtons();
+    return;
+  }
+  if (!myTurn()) return;
+  // 내 돌 중 가장 가까운 것 (손가락이라 넉넉하게)
+  let best = null;
+  Object.values(P.view).forEach(v => { if (v.o !== P.id || v.f >= 0) return; const d = Math.hypot(v.x - w.x, v.y - w.y); if (d < v.r + 45 && (!best || d < best.d)) best = { d, v }; });
+  if (!best) return;
+  e.preventDefault();
+  try { byId('p-cv').setPointerCapture(e.pointerId); } catch(err){}
+  P.aim = { sid: best.v.id, ang: 0, pow: 0, pull: w };
+  SND.unlock();
+}
+function pMove(e){
+  if (P.dragGhost && P.ghost){
+    const w = evWorld(e);
+    if (P.ghost.k === 'wind') P.ghost.ang = Math.atan2(w.y - W / 2, w.x - W / 2);
+    else { P.ghost.x = clamp(w.x, 0, W); P.ghost.y = clamp(w.y, 0, W); }
+    return;
+  }
+  if (!P.aim) return;
+  const w = evWorld(e), v = P.view[P.aim.sid]; if (!v){ P.aim = null; return; }
+  const dx = v.x - w.x, dy = v.y - w.y, len = Math.hypot(dx, dy);
+  P.aim.ang = Math.atan2(dy, dx); P.aim.pow = clamp(len / MAXDRAG, 0, 1); P.aim.pull = w;
+  const now = performance.now();
+  if (now - P.aimSent > 70){ P.aimSent = now; psend({ t: 'aim', sid: P.aim.sid, ang: P.aim.ang, pow: P.aim.pow }); }
+}
+function pUp(){
+  if (P.dragGhost){ P.dragGhost = false; return; }
+  if (!P.aim) return;
+  const a = P.aim; P.aim = null;
+  if (a.pow < 0.07 || !myTurn()){ psend({ t: 'aimoff' }); return; }
+  psend({ t: 'shot', sid: a.sid, ang: a.ang, pow: a.pow });
+  if (P.state && P.state.phoneSfx) SND.sfx('shoot');
+  if (navigator.vibrate) try { navigator.vibrate(30); } catch(e){}
+}
+function playerFrame(){
+  if (!P.built) return;
+  requestAnimationFrame(playerFrame);
+  const cv = byId('p-cv'), s = P.state; if (!cv || !s || !P.cvS) return;
+  const c = cv.getContext('2d'), time = performance.now() / 1000;
+  const pmap = {}; s.players.forEach(p => pmap[p.id] = p);
+  const k = 1 - Math.exp(-1 / 60 * 18);
+  const stones = Object.values(P.view).map(v => { v.cx += (v.x - v.cx) * k; v.cy += (v.y - v.cy) * k; return { id: v.id, o: v.o, x: v.cx, y: v.cy, r: v.r, f: v.f, mod: v.mod }; });
+  renderBoard(c, P.cvS, P.dpr, { stones, fx: s.fx, pmap, mode: s.cfg.mode, turn: s.turn, time, me: P.id, phone: true,
+    aim: P.aim && P.aim.pow > 0 ? P.aim : null, ghost: P.ghost && P.ghost.k !== 'stone' ? P.ghost : null, pickSid: P.ghost && P.ghost.k === 'stone' ? P.ghost.sid : null });
+}
+function playerTick(){
+  const bar = byId('p-tbar'), s = P.state; if (!bar || !s) return;
+  const show = s.phase === 'aim' && P.timerEnd && s.timerTotal;
+  bar.classList.toggle('hidden', !show);
+  if (show){ const left = Math.max(0, P.timerEnd - Date.now()); bar.firstChild.style.width = (left / s.timerTotal * 100) + '%'; bar.classList.toggle('low', left < 5000); }
+}
+const PA = { turn: false, phase: null };
+function playerAudio(prev, s){
+  const mine = s.phase === 'aim' && s.turn === P.id;
+  if (mine && !PA.turn){ if (s.phoneSfx) SND.sfx('myturn'); if (navigator.vibrate) try { navigator.vibrate([120, 60, 120]); } catch(e){} }
+  PA.turn = mine;
+  if (s.phase === 'end' && PA.phase !== 'end' && s.phoneSfx) SND.sfx('fanfare');
+  PA.phase = s.phase;
+}
+function renderPlayer(){
+  if (!P.built || !P.state) return;
+  const s = P.state, me = meP(), mode = s.cfg.mode;
+  byId('p-me').innerHTML = me ? `<span class="mycolor"><span class="sw" style="background:${pColor(me, mode)}"></span>${esc(me.name)}${mode === 'team' ? ` · ${TEAMS[me.team].n}` : ''}</span>` : esc(P.name);
+  // 상태 줄
+  const st = byId('p-status'), turnP = s.players.find(p => p.id === s.turn);
+  let cls = '', html = '';
+  if (s.phase === 'lobby'){ html = '대기 중 — 진행자가 곧 시작해요'; }
+  else if (s.phase === 'end'){ const win = s.winners.includes(P.id); html = win ? '🏆 승리!' : '경기 종료'; cls = win ? 'me' : ''; }
+  else if (!me || me.spect){ html = '관전 중<small>다음 판부터 참여해요</small>'; }
+  else if (me.dead){ cls = 'dead'; html = s.me && s.me.held ? (s.me.queued ? `${ITEMS[s.me.held.k].em} ${ITEMS[s.me.held.k].name} 예약됨` : `${ITEMS[s.me.held.k].em} ${ITEMS[s.me.held.k].name} — 카드 설명대로 판을 탭하세요`) : '탈락했어요' + (s.cfg.items ? '<small>라운드마다 뽑기로 판을 뒤흔들 수 있어요</small>' : ''); }
+  else if (s.moving){ html = '돌이 움직이는 중…'; }
+  else if (s.turn === P.id){ cls = 'me'; html = '🎯 내 차례!<small>내 돌을 뒤로 당겼다가 놓으세요</small>'; }
+  else if (turnP){ html = `${esc(turnP.name)}님 차례${mode === 'team' && me && turnP.team === me.team ? ' (우리 팀)' : ''}`; }
+  st.className = 'pstatus ' + cls; st.innerHTML = html;
+  const lob = s.phase === 'lobby', wasHidden = byId('p-wrap').classList.contains('hidden');
+  byId('p-wrap').classList.toggle('hidden', lob); byId('p-root').classList.toggle('lobby', lob);
+  if (!lob && wasHidden) sizePlayerCanvas();
+  // 아래 패널
+  const held = s.me && s.me.held;
+  const pk = [s.phase, me && me.dead ? 'd' : 'a', held ? held.k : '', s.me && s.me.canDraw ? 'c' : '', s.me && s.me.queued ? 'q' : '', P.rolling ? 'r' : '', mode, s.cfg.teams, me ? me.team : '', s.phase === 'end' ? s.winners.join(',') : ''].join('|');
+  if (pk !== P.panelKey){ P.panelKey = pk; byId('p-panel').innerHTML = playerPanelHtml(s, me); bindPlayerPanel(s); }
+  updatePanelButtons();
+  byId('p-count').textContent = s.players.length;
+  byId('p-list').innerHTML = s.players.map(p => `<li class="${p.id === P.id ? 'me' : ''} ${p.online ? '' : 'off'} ${p.dead ? 'dead' : ''}"><span class="sw" style="background:${pColor(p, mode)}"></span>${esc(p.name)} · ${p.score}승</li>`).join('');
+}
+function playerPanelHtml(s, me){
+  const mode = s.cfg.mode;
+  if (s.phase === 'lobby'){
+    return `<div class="card center">
+      <div class="label">내 돌 색</div>
+      <div style="display:flex;justify-content:center;margin:6px 0 10px"><span class="sw" style="width:54px;height:54px;background:${pColor(me, mode)}"></span></div>
+      ${mode === 'team' ? `<div class="label">팀 고르기</div><div class="seg" id="p-team">${TEAMS.slice(0, s.cfg.teams).map((t, i) => `<button data-v="${i}" class="${me && me.team === i ? 'sel' : ''}" style="${me && me.team === i ? `background:${t.c};border-color:${t.c};color:${isLight(t.c) ? '#1b1511' : '#fff'}` : `border-color:${t.c}`}">${t.n}</button>`).join('')}</div>` : ''}
+      <div class="muted small" style="margin-top:12px">${mode === 'team' ? `팀전 · ${s.cfg.teams}팀` : '개인전'} · 1인당 돌 ${s.cfg.stones ? s.cfg.stones + '개' : '인원에 맞게 자동'} · 뽑기 ${s.cfg.items ? '켜짐' : '꺼짐'}</div>
+      <ul class="howto" style="text-align:left;margin-top:12px">
+        <li>내 차례가 오면 <b>내 돌을 손가락이나 마우스로 잡고 뒤로 당겼다 놓으세요</b>.</li>
+        <li>판 밖으로 떨어지면 사라져요. 돌이 다 없어지면 탈락!</li>
+        ${s.cfg.items ? '<li>탈락하면 라운드마다 <b>뽑기</b>로 판에 아이템을 깔 수 있어요.</li>' : ''}
+      </ul></div>`;
+  }
+  if (s.phase === 'end'){
+    const title = mode === 'team' ? (s.winTeam || []).map(t => TEAMS[t].n).join(' · ') + ' 승리!' : s.winners.map(id => (s.players.find(p => p.id === id) || {}).name).join(', ') + ' 우승!';
+    return `<div class="card center"><div class="label">경기 종료</div><div class="result-title">🏆 ${esc(title)}</div><div class="muted small">진행자가 다음 판을 준비하고 있어요</div></div>`;
+  }
+  if (!me || me.spect || !me.dead || !s.cfg.items) return '';
+  if (P.rolling){
+    const it = ITEMS[P.rolling.k];
+    return `<div class="card"><div class="itemcard rolling"><div class="em" id="p-rollem">🎁</div><div><div class="nm">두근두근…</div><div class="muted small">무엇이 나올까요?</div></div></div></div>`;
+  }
+  const held = s.me && s.me.held;
+  if (held && s.me.queued) return `<div class="card center"><div class="itemcard" style="justify-content:center"><div class="em">${ITEMS[held.k].em}</div><div><div class="nm">${ITEMS[held.k].name} 예약됨</div><div class="muted small">돌이 멈추면 바로 설치돼요</div></div></div></div>`;
+  if (held){
+    const it = ITEMS[held.k];
+    const how = it.target === 'stone' ? '판에서 <b>돌 하나를 탭</b>해 고르세요' : it.target === 'dir' ? '판을 탭해서 <b>바람 방향</b>을 정하세요 (가운데 → 탭한 곳)' : it.target === 'edge' ? '<b>막고 싶은 가장자리 근처</b>를 탭하세요' : '판에서 <b>놓을 곳을 탭</b>하세요 (끌어서 옮길 수 있어요)';
+    return `<div class="card">
+      <div class="itemcard"><div class="em">${it.em}</div><div><div class="nm">${it.name}</div><div class="muted small">${esc(it.desc)}${it.dur ? ` · ${it.dur}라운드 유지` : ''}</div></div></div>
+      <div class="small" style="margin:10px 0 8px">👉 ${how}</div>
+      <button class="btn-primary wide" id="p-use" disabled>여기에 사용하기</button>
+      <div class="muted small center" id="p-usehint" style="margin-top:6px"></div>
+    </div>`;
+  }
+  if (s.me && s.me.canDraw) return `<div class="card center"><button class="btn-primary wide drawbtn" id="p-draw">🎁 뽑기!</button><div class="muted small" style="margin-top:8px">이번 라운드에 한 번 뽑을 수 있어요</div></div>`;
+  return `<div class="card center muted small">이번 라운드 뽑기를 썼어요. 다음 라운드에 또 뽑을 수 있어요.</div>`;
+}
+function bindPlayerPanel(s){
+  const t = byId('p-team'); if (t) t.onclick = e => { const b = e.target.closest('button'); if (b) psend({ t: 'team', team: +b.dataset.v }); };
+  on('p-draw', () => { SND.unlock(); byId('p-draw').disabled = true; psend({ t: 'draw' }); });
+  on('p-use', () => {
+    const g = P.ghost; if (!g) return;
+    psend(g.k === 'stone' ? { t: 'use', sid: g.sid } : g.k === 'wind' ? { t: 'use', ang: g.ang } : { t: 'use', x: g.x, y: g.y });
+    byId('p-use').disabled = true;
+  });
+  if (P.rolling){
+    // 슬롯처럼 아이콘이 돌다가 멈춤
+    const ems = Object.values(ITEMS).map(i => i.em); let i = 0;
+    const iv = setInterval(() => { const el = byId('p-rollem'); if (!el || !P.rolling){ clearInterval(iv); return; } el.textContent = ems[i++ % ems.length]; }, 80);
+  }
+}
+function updatePanelButtons(){
+  const b = byId('p-use'), h = byId('p-usehint'), s = P.state; if (!b || !s) return;
+  const quake = s.me && s.me.held && s.me.held.k === 'quake';
+  const ok = !!P.ghost && (s.phase === 'aim' || (s.phase === 'move' && !quake));
+  b.disabled = !ok;
+  b.textContent = s.phase === 'move' && !quake ? '여기에 예약하기' : '여기에 사용하기';
+  if (h) h.textContent = s.phase === 'move' ? (quake ? '지진은 돌이 멈춘 뒤에 쓸 수 있어요' : '돌이 움직이는 중 — 예약하면 멈추자마자 설치돼요') : (!P.ghost ? '먼저 판을 탭하세요' : '');
+}
+
+/* ---------------- 화면 꺼짐 방지 ---------------- */
+let wakeL = null;
+async function keepAwake(){
+  if (wakeL || document.visibilityState !== 'visible' || !(H.code || P.joined)) return;
+  try { if (navigator.wakeLock){ wakeL = await navigator.wakeLock.request('screen'); wakeL.addEventListener('release', () => { wakeL = null; }); } } catch(e){ wakeL = null; }
+}
+document.addEventListener('pointerdown', keepAwake);
+
+/* ---------------- 방 저장 · 이어하기 (진행자가 새로고침해도 방이 살아남) ---------------- */
+const ROOM_KEY = 'alk_host_room', ROOM_KEEP = 2 * 3600 * 1000;   // 2시간까지 이어하기 가능
+const ROOM_SKIP = ['peer', 'conn', 'built', 'mainKey', 'sim', 'simTimer', 'aim', 'banner', 'cvS', 'dpr', 'beat'];
+function saveRoom(){
+  if (!H.code || H.phase === 'move') return;   // 돌이 움직이는 중에는 직전 상태를 그대로 둠
+  try { localStorage.setItem(ROOM_KEY, JSON.stringify({ at: Date.now(), H: JSON.parse(JSON.stringify(H, (k, v) => ROOM_SKIP.includes(k) ? undefined : v)) })); store.set(ROOM_KEY, H.code); } catch(e){}
+}
+function savedRoom(){
+  try { const s = JSON.parse(localStorage.getItem(ROOM_KEY) || 'null'); return s && s.H && s.H.code && s.H.players.length && Date.now() - s.at < ROOM_KEEP ? s : null; } catch(e){ return null; }
+}
+const reloaded = () => { try { return performance.getEntriesByType('navigation')[0].type === 'reload'; } catch(e){ return false; } };
+
+/* ---------------- 접속 확인: 20초 동안 소식이 없으면 끊긴 것으로 봄 ---------------- */
+const LOST_MS = 20000;
+function hostBeat(){
+  const t = Date.now(), gap = t - (H.beat || t); H.beat = t; let ch = false;
+  H.players.forEach(p => {
+    if (!p.conn || !p.hb) return;
+    if (gap > 8000){ p.seen = t; return; }   // 진행자 PC가 잠들었다 깬 경우
+    if (p.online && t - p.seen > LOST_MS){ p.online = false; p.offAt = t; ch = true; offOnTurn(p); }
+  });
+  if (ch) broadcast();
+}
+function hostLeave(p){
+  const c = p.conn; p.conn = null; p.online = false; p.offAt = Date.now();
+  if (H.phase !== 'lobby' && inGame(p)) p.left = true; else H.players = H.players.filter(x => x !== p);   // 게임 중이면 끝난 뒤 명단에서 지움
+  setTimeout(() => { try { c && c.close(); } catch(e){} }, 300);
+  offOnTurn(p);
+  broadcast();
+}
+function playerBeat(){
+  const t = Date.now(), gap = t - (P.beat || t); P.beat = t;
+  if (!P.joined || !P.conn || !P.conn.open) return;
+  psend({ t: 'ping' });
+  if (gap > 8000){ P.seen = t; return; }
+  if (P.hb && t - P.seen > LOST_MS) dropConn();
+}
+function dropConn(){ const c = P.conn; P.conn = null; try { c && c.close(); } catch(e){} scheduleReconnect(); }
+setInterval(playerBeat, 4000);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  keepAwake();
+  if (!P.joined || !P.hb || !P.conn) return;   // 휴대폰을 다시 켰을 때 연결이 살아 있는지 바로 확인
+  const at = Date.now(), c = P.conn; psend({ t: 'ping' });
+  setTimeout(() => { if (P.joined && P.conn === c && P.seen < at) dropConn(); }, 3500);
+});
+
+/* ---------------- 시작 ---------------- */
+(function init(){
+  const room = (new URLSearchParams(location.search).get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
+  if (room && store.get('alk_room') === room && store.get('alk_name') && typeof Peer !== 'undefined') playerJoin(room, store.get('alk_name'));
+  else if (!room && reloaded() && savedRoom() && store.get(ROOM_KEY) === savedRoom().H.code && typeof Peer !== 'undefined') startHost(savedRoom());
+  else renderHome(room);
+})();
+</script>
+</body>
+</html>

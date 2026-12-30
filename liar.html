@@ -1,0 +1,1623 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>라이어 게임</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gothic+A1:wght@400;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--body);font-size:15px;line-height:1.55;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;min-height:100dvh}
+#app{position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:16px}
+h1,h2,h3{margin:0 0 10px;font-family:var(--display);font-weight:var(--dw);line-height:1.2}
+h3{font-size:19px}
+:focus-visible{outline:2px solid var(--hl);outline-offset:2px}
+button{font:inherit;font-weight:700;color:var(--text);background:var(--panel2);border:1.5px solid var(--line);border-radius:var(--r);padding:11px 16px;cursor:pointer;transition:background-color .15s,border-color .15s,transform .05s}
+button:hover{border-color:var(--hl)}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.35;cursor:not-allowed}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:800}
+.btn-primary:hover{border-color:var(--accent);filter:brightness(1.08)}
+.btn-ok{background:var(--ok);border-color:var(--ok);color:var(--ok-ink);font-weight:800}
+.wide{width:100%}
+.small-btn{padding:6px 10px;font-size:13px}
+input,select,textarea{font:inherit;color:var(--text);background:var(--field);border:1.5px solid var(--line);border-radius:var(--r);padding:11px 12px;width:100%}
+textarea{min-height:90px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--hl)}
+.card{position:relative;background:var(--panel);border:1.5px solid var(--line);border-radius:var(--r2);padding:18px;margin-bottom:12px}
+.center{text-align:center}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.label{font-size:13px;font-weight:700;color:var(--muted);margin-bottom:4px}
+.field{display:block;margin-bottom:12px}
+.field>span{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:5px}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.row>button{flex:1;min-width:120px}
+.error{color:var(--danger);font-size:14px;font-weight:700;margin-top:10px;min-height:1em}
+.hidden{display:none!important}
+.kicker{font-size:14px;font-weight:700;color:var(--hl)}
+/* 첫 화면 */
+.home{max-width:440px;margin:4vh auto 0}
+.home .logo svg{width:84px;height:84px;display:block}
+.home h1{font-size:48px;margin:6px 0 4px}
+.home p{margin:0 0 22px;font-size:14px}
+.divider{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px;margin:16px 0}
+.divider:before,.divider:after{content:"";flex:1;height:1.5px;background:var(--line)}
+#j-code{font-family:var(--display);font-weight:var(--dw);letter-spacing:8px;font-size:24px;text-align:center;color:var(--hl);text-transform:uppercase}
+.back-home{display:inline-block;font-size:13px;font-weight:700;color:var(--muted);text-decoration:none;margin-bottom:18px}
+.back-home:hover{color:var(--hl)}
+/* 상단 */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1.5px solid var(--line)}
+.brand{font-family:var(--display);font-weight:var(--dw);font-size:22px;display:flex;align-items:center;gap:8px}
+.brand svg{width:30px;height:30px;flex:none}
+.tag{font-family:var(--body);font-size:12px;font-weight:800;background:var(--hl);color:var(--hl-ink);padding:2px 8px;border-radius:3px}
+.top-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.code-pill{font-family:var(--display);font-weight:var(--dw);background:var(--field);border:1.5px solid var(--line);border-radius:var(--r);padding:3px 10px;letter-spacing:4px;color:var(--hl)}
+.snd{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.snd input[type=range]{width:90px;padding:0;border:none;background:none;accent-color:var(--hl)}
+.small-btn.off{opacity:.5}
+/* 진행자 */
+.host-grid{display:grid;grid-template-columns:1fr 320px;gap:14px;align-items:start}
+@media (max-width:820px){.host-grid{grid-template-columns:1fr}}
+.join-card{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.qr{background:#fff;border-radius:var(--r);padding:8px;width:180px;height:180px;flex:none}
+.qr svg{width:100%;height:100%;display:block}
+.join-info{flex:1;min-width:200px}
+.bigcode{font-family:var(--display);font-weight:var(--dw);font-size:58px;letter-spacing:10px;color:var(--hl);line-height:1.1;margin:2px 0 10px}
+.url{word-break:break-all;font-size:12px;color:var(--muted);margin:4px 0 10px}
+.side-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.plist{list-style:none;margin:0 0 12px;padding:0;max-height:52vh;overflow:auto}
+.plist li{display:flex;align-items:center;gap:8px;padding:8px 2px;border-bottom:1px solid var(--line)}
+.plist li.off .pname,.plist li.dead .pname{color:var(--muted);text-decoration:line-through}
+.pname{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--line);flex:none}
+.dot.on{background:var(--ok)}
+.score{font-family:var(--display);font-weight:var(--dw);font-variant-numeric:tabular-nums;color:var(--hl);font-size:17px}
+.badge{font-size:11px;font-weight:700;padding:1px 6px;border-radius:3px;border:1px solid var(--line);color:var(--muted)}
+.badge.ok{border-color:var(--ok);color:var(--ok)}
+.badge.dead{border-color:var(--danger);color:var(--danger)}
+.x{padding:2px 8px;font-size:12px;background:transparent}
+.round-info{font-size:13px;color:var(--muted);margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.round-info b{color:var(--text)}
+.speaker{font-family:var(--display);font-weight:var(--dw);font-size:54px;margin:6px 0;word-break:break-all;line-height:1.15}
+.timer{font-family:var(--display);font-weight:var(--dw);font-size:92px;font-variant-numeric:tabular-nums;margin:4px 0;color:var(--hl);line-height:1}
+.timer.over{color:var(--danger);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.45}}
+.bignum{font-family:var(--display);font-weight:var(--dw);font-size:58px;font-variant-numeric:tabular-nums;color:var(--hl);line-height:1.1}
+.order{list-style:none;padding:0;margin:14px 0 0;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;counter-reset:o}
+.order li{counter-increment:o;background:var(--field);border:1.5px solid var(--line);border-radius:var(--r);padding:5px 11px;font-size:14px;font-weight:700}
+.order li:before{content:counter(o) ". ";color:var(--muted);font-weight:400}
+.order li.done{opacity:.35;text-decoration:line-through}
+.order li.cur{background:var(--hl);border-color:var(--hl);color:var(--hl-ink)}
+.order li.cur:before{color:inherit}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:12px 0}
+.chip{font-size:13px;border:1px dashed var(--line);border-radius:var(--r);padding:3px 10px;color:var(--muted)}
+.ok-text{font-family:var(--display);font-weight:var(--dw);color:var(--danger);font-size:26px}
+.guess-box{margin:14px 0;padding:14px;border:1.5px dashed var(--line);border-radius:var(--r);font-size:18px;background:var(--field)}
+/* 투표 결과 */
+.tally{display:flex;flex-direction:column;gap:7px;text-align:left}
+.trow{display:grid;grid-template-columns:110px 1fr 30px;gap:8px;align-items:center;font-size:14px}
+.trow.hl .tname{color:var(--danger);font-weight:800}
+.tname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tbar{height:12px;background:var(--field);border-radius:2px;overflow:hidden}
+.tbar i{display:block;height:100%;background:var(--muted)}
+.trow.hl .tbar i{background:var(--danger)}
+.tcnt{font-family:var(--display);font-weight:var(--dw);text-align:right;font-variant-numeric:tabular-nums}
+.vdetail{margin-top:10px;font-size:13px;color:var(--muted);text-align:left}
+.vdetail ul{columns:2;padding-left:18px}
+/* 결과 */
+.result-title{font-family:var(--display);font-weight:var(--dw);font-size:38px;margin:6px 0;line-height:1.2;word-break:keep-all}
+.result.liar{border-color:var(--danger);border-width:2px}
+.result.citizen{border-color:var(--ok);border-width:2px}
+.stamp{display:inline-block;font-family:var(--display);font-weight:var(--dw);font-size:30px;letter-spacing:10px;padding:4px 6px 4px 16px;border:4px solid currentColor;border-radius:4px;transform:rotate(-6deg);margin:8px 0 4px;animation:stampIn .3s ease-out both}
+.stamp.red{color:var(--danger)}
+.stamp.green{color:var(--ok)}
+@keyframes stampIn{from{transform:rotate(-6deg) scale(2);opacity:0}to{transform:rotate(-6deg) scale(1);opacity:1}}
+.reveal-grid{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.reveal-grid>div{background:var(--paper);color:var(--ink);border-radius:var(--r);padding:10px 16px;min-width:120px}
+.reveal-grid .label{color:var(--ink);opacity:.6}
+.big{font-family:var(--display);font-weight:var(--dw);font-size:24px;word-break:break-all}
+.pts-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+@media (max-width:520px){.pts-grid{grid-template-columns:1fr}}
+.pts-list{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px}
+/* 참가자 */
+.player{max-width:520px;margin:0 auto}
+.vote-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}
+.vbtn{padding:14px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--field)}
+.vbtn.sel{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.myturn{margin-top:12px;border:2px solid var(--hl);color:var(--hl);border-radius:var(--r);padding:10px;font-weight:800}
+.conn-warn{background:var(--danger);color:#fff;border-radius:var(--r);padding:8px 12px;font-size:14px;font-weight:700;margin-bottom:10px;text-align:center}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}
+.modal-box{background:var(--panel);border:1.5px solid var(--line);border-radius:var(--r2);padding:24px;text-align:center;max-width:420px;width:100%}
+.modal-box .qr{width:280px;height:280px;margin:0 auto 14px}
+.warn{border:1.5px dashed var(--hl);color:var(--hl);border-radius:var(--r);padding:10px 12px;font-size:13px;margin-bottom:12px}
+.plist-player{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-wrap:wrap;gap:6px}
+.plist-player li{border:1px solid var(--line);border-radius:var(--r);padding:3px 10px;font-size:13px}
+.plist-player li.me{border-color:var(--hl);color:var(--hl)}
+.plist-player li.off{opacity:.4}
+details summary{cursor:pointer;font-weight:700}
+/* 진행자 전용 하단 바 (누르고 있는 동안만 내용이 보임 — 일부러 경고색 유지) */
+.secretbar{position:fixed;left:0;right:0;bottom:0;height:72px;background:repeating-linear-gradient(-45deg,#3a0d12 0 14px,#2d0a0e 14px 28px);border-top:3px solid #e0442f;display:flex;align-items:center;justify-content:center;gap:28px;padding:0 16px;font-size:20px;z-index:40;white-space:nowrap;overflow:hidden;color:#fff;font-family:var(--body)}
+.secretbar .sb-tag{font-size:12px;font-weight:800;background:#e0442f;color:#fff;padding:2px 8px;border-radius:3px}
+.secretbar .sb-k{color:#f3b9b0;font-size:13px;margin-right:6px}
+.secretbar b{font-family:var(--display);font-weight:var(--dw);font-size:24px}
+.secretbar .sb-liar b{color:#ff8a7a}
+.secretbar .sb-word b{color:#ffd34d}
+#h-root.has-bar{padding-bottom:90px}
+/* 정체 공개 */
+.reveal-panel{border-color:var(--danger);border-width:2px}
+.liar-name{font-family:var(--display);font-weight:var(--dw);font-size:60px;color:var(--danger);line-height:1.15;margin:2px 0 6px;word-break:break-all}
+.reveal-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px;text-align:left}
+@media (max-width:520px){.reveal-cols{grid-template-columns:1fr}}
+.rcol{border:1.5px solid;border-radius:var(--r);padding:12px}
+.rcol.ok{border-color:var(--ok)}
+.rcol.bad{border-color:var(--danger)}
+.rcol-h{font-size:13px;font-weight:700;margin-bottom:8px}
+.rcol.ok .rcol-h{color:var(--ok)}
+.rcol.bad .rcol-h{color:var(--danger)}
+.rcol-h b{font-family:var(--display);font-weight:var(--dw);font-size:22px}
+.rnames{display:flex;flex-wrap:wrap;gap:6px}
+.rname{font-size:14px;padding:3px 9px;border-radius:var(--r);background:var(--field);border:1px solid var(--line)}
+.rname small{color:var(--muted)}
+.rname.me{border-color:var(--hl);color:var(--hl)}
+.mine{display:inline-block;margin:4px 0 2px;padding:6px 14px;border-radius:var(--r);font-weight:800;border:1.5px solid var(--line);color:var(--muted)}
+.mine.ok{border-color:var(--ok);color:var(--ok)}
+.mine.bad{border-color:var(--danger);color:var(--danger)}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:var(--r);font-size:14px;font-weight:700;z-index:60;max-width:90vw;text-align:center}
+/* 채팅 */
+.chat-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.chat-head h3{margin:0}
+.chatlog{height:220px;overflow-y:auto;background:var(--field);border:1px solid var(--line);border-radius:var(--r);padding:8px;font-size:14px;display:flex;flex-direction:column;gap:3px}
+/* 채팅: 닉네임은 사람마다 다른 색 + 굵게, 내용은 본문색 + 보통 굵기 */
+.chatlog .cl{flex:none;padding:3px 6px;border-radius:3px;font-weight:400;color:var(--text);word-break:break-word;overflow-wrap:anywhere;line-height:1.5}
+.chatlog .cl b{font-weight:800;color:hsl(var(--h,0) 85% var(--name-l,74%));margin-right:9px}
+.chatlog .cl.me{background:color-mix(in srgb,var(--text) 9%,transparent)}
+.chatlog .cl.host{font-weight:700;border-left:3px solid var(--host-c)}
+.chatlog .cl.host b{color:var(--host-c)}
+.chatlog .cl.sys{color:var(--muted);font-size:12px;text-align:center}
+/* 개인 메모장 */
+.memo summary{font-family:var(--display);font-weight:var(--dw);font-size:19px;line-height:1.2}
+.memo textarea{display:block;margin-top:10px;min-height:130px;font-size:16px;line-height:1.6}
+.memo-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}
+.chat-form{display:flex;gap:6px;margin-top:8px}
+.chat-form input{padding:9px 10px}
+.chat-form button{flex:none}
+.chat-off{color:var(--muted);font-size:13px;text-align:center;padding:8px 0}
+.btn-on{border-color:var(--ok);color:var(--ok)}
+.btn-off{border-color:var(--danger);color:var(--danger)}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+/* ===== 라이어 게임 테마: 취조실 — 콘크리트, 경고 테이프, 거짓말 탐지기 ===== */
+:root{
+  --bg:#2a2f2c;--panel:#333a36;--panel2:#3c443f;--field:#222724;--line:#4b5550;
+  --text:#f1ecdf;--muted:#a4aca5;
+  --accent:#f5c518;--accent-ink:#171917;--hl:#f5c518;--hl-ink:#171917;
+  --host-c:#f5c518;--danger:#ff5a3c;--ok:#8bd17c;--ok-ink:#122011;--paper:#f1ecdf;--ink:#1b1d1b;
+  --display:"Black Han Sans","Gothic A1",sans-serif;--dw:400;
+  --body:"Gothic A1","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --r:3px;--r2:4px;
+  --tape:repeating-linear-gradient(-45deg,#f5c518 0 12px,#171917 12px 24px);
+}
+body{background-color:var(--bg);
+  background-image:radial-gradient(ellipse 60% 45% at 50% 0,rgba(255,240,200,.10),transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-attachment:fixed}
+/* 경고 테이프 */
+.tape{height:12px;background:var(--tape);border-radius:1px}
+.home.main .card{padding-top:30px;overflow:hidden}
+.home.main .card:before{content:"";position:absolute;left:0;right:0;top:0;height:12px;background:var(--tape)}
+.topbar{border-bottom:none;position:relative;padding-bottom:18px}
+.topbar:after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:var(--tape);opacity:.9}
+/* 거짓말 탐지기 그래프 */
+.polygraph{display:block;width:100%;height:46px;margin:4px 0 10px}
+.polygraph path{fill:none;stroke:var(--ok);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.polygraph .spike{stroke:var(--danger)}
+.polygraph .base{stroke:var(--line);stroke-width:1;stroke-dasharray:2 4}
+.home h1{font-size:54px;letter-spacing:1px}
+.home .kicker{color:var(--muted)}
+/* 진술서 카드 (역할 카드) */
+.role-card{position:relative;display:block;width:100%;min-height:200px;border-radius:2px;padding:34px 20px 20px;margin:12px 0 14px;text-align:center;color:var(--ink);border:none;
+  background:var(--paper);box-shadow:0 12px 26px rgba(0,0,0,.45);
+  background-image:repeating-linear-gradient(transparent 0 27px,rgba(40,60,90,.12) 27px 28px)}
+.role-card:hover{background-color:#f6f2e7}
+.role-card:before{content:"";position:absolute;left:-6px;right:-6px;top:10px;height:14px;background:var(--tape);transform:rotate(-1.2deg)}
+.role-card .classified{position:absolute;top:34px;right:14px;font-size:12px;font-weight:800;color:#c23a22;border:2px solid #c23a22;padding:1px 6px;transform:rotate(7deg)}
+.role-cat{font-size:13px;font-weight:700;color:#5d625e;margin-bottom:12px}
+.role-cat b{color:var(--ink)!important}
+.reveal-hint{font-family:var(--body);font-weight:700;font-size:23px;margin:22px 0 6px}
+.role-card .muted{color:#6c716d}
+/* 제시어: 두꺼운 제목 글꼴 대신 본문 글꼴 — 획 사이가 뚫려 있어 받침까지 또렷함 */
+.role-word{font-family:var(--body);font-weight:700;font-size:44px;color:#111;margin:8px 0 12px;word-break:keep-all;overflow-wrap:anywhere;line-height:1.3}
+.role-word.long{font-size:30px}
+.role-card.open{background-image:none}
+.reveal-grid .big,.secretbar .sb-word b,.big.answer{font-family:var(--body);font-weight:700;word-break:keep-all;overflow-wrap:anywhere;line-height:1.35}
+.role-liar{font-family:var(--body);font-weight:800;font-size:32px;color:#c23a22;margin:8px 0}
+.role-card .stamp{font-size:42px;letter-spacing:12px;color:#c23a22;border-width:5px;margin:6px 0 10px}
+.vbtn.sel{box-shadow:0 0 0 3px rgba(245,197,24,.25)}
+.order li.cur{box-shadow:0 0 0 3px rgba(245,197,24,.25)}
+.speaker{color:var(--paper)}
+.liar-name{letter-spacing:1px}
+.result-title{font-size:40px}
+/* ===== 참가자 화면: 휴대폰은 세로 한 줄, PC(마우스 + 넓은 창)는 가로 배치 ===== */
+.player{display:flex;flex-direction:column}
+.player>*,.pcol>*{min-width:0}
+.pcol{display:contents}
+.pcol .role-card{margin-top:0}
+#p-role{order:1}#p-main{order:2}.memo{order:3}#p-chat{order:4}#p-village{order:5}#p-log{order:6}#p-people{order:7}
+@media (min-width:900px) and (pointer:fine){
+  #app:has(.player){max-width:1400px}
+  .player{display:grid;max-width:none;gap:0 14px;align-items:start;grid-template-columns:310px minmax(0,1fr)}
+  .player>.topbar,.player>.conn-warn{grid-column:1/-1}
+  .pcol{display:block;min-width:0}
+  .home.main{max-width:980px;margin-top:9vh;display:grid;grid-template-columns:1fr 420px;gap:56px;align-items:center}
+  .home.main .logo,.home.main .logo svg{width:128px;height:128px}
+  .home.main h1{font-size:76px}
+  .pc-l{grid-column:1;grid-row:3}
+  .pc-r{grid-column:1;grid-row:4}
+  .pc-m{grid-column:2;grid-row:3/span 2}
+  .player{grid-template-rows:auto auto auto 1fr}
+  .vote-grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+  .memo textarea{min-height:220px}
+}
+@media (min-width:1120px) and (pointer:fine){
+  .player{grid-template-columns:310px minmax(0,1fr) 340px}
+  .pc-r{grid-column:3;grid-row:3}
+  .pc-m{grid-row:3}
+  .memo textarea{height:clamp(240px,calc(100vh - 250px),820px)}
+  #p-chatlog{height:clamp(240px,calc(100vh - 430px),640px)}
+}
+.secretbar{cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none}
+.secretbar:focus-visible{outline:3px solid #ffd34d;outline-offset:-5px}
+.secretbar .sb-lock{font-size:17px;font-weight:700;color:#f3d6cf}
+.nudge{min-height:26px;margin-top:4px;font-size:15px;color:var(--muted)}
+.nudge.over{font-family:var(--display);font-size:24px;color:var(--hl);animation:nudge .18s linear 6 alternate}
+@keyframes nudge{from{transform:rotate(-2deg)}to{transform:rotate(2deg) scale(1.06)}}
+@media (prefers-reduced-motion:reduce){.nudge.over{animation:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ============================================================
+   사운드 엔진 — 대기실·증언·토론 배경음악은 mp3 파일, 나머지 음악과 효과음은 Web Audio로 직접 합성합니다.
+   mp3는 이 HTML과 같은 폴더에 두세요 (파일 이름의 대소문자까지 같아야 함).
+   파일을 찾지 못하면 자동으로 합성 음악이 대신 나옵니다.
+   ============================================================ */
+const SND = (() => {
+  const S = Object.assign({ bgm: true, sfx: true, vol: 0.6, phone: false },
+    (() => { try { return JSON.parse(localStorage.getItem('game_audio') || '{}'); } catch(e){ return {}; } })());
+  let ctx = null, master, bgmBus, sfxBus, verbIn, noiseBuf, cur = null, want = null, timer = null, step = 0, nextT = 0;
+  const BGM_LEVEL = 0.5;
+  const mtof = n => 440 * Math.pow(2, (n - 69) / 12);
+  const save = () => { try { localStorage.setItem('game_audio', JSON.stringify(S)); } catch(e){} };
+
+  function init(){
+    if (ctx) return true;
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+    ctx = new AC();
+    master = ctx.createGain(); master.gain.value = S.vol;
+    const comp = ctx.createDynamicsCompressor(); master.connect(comp); comp.connect(ctx.destination);
+    bgmBus = ctx.createGain(); bgmBus.gain.value = S.bgm ? BGM_LEVEL : 0; bgmBus.connect(master);
+    sfxBus = ctx.createGain(); sfxBus.gain.value = S.sfx ? 1 : 0; sfxBus.connect(master);
+    // 간단한 공간감(에코)
+    verbIn = ctx.createDelay(1); verbIn.delayTime.value = 0.27;
+    const fb = ctx.createGain(); fb.gain.value = 0.32;
+    const vf = ctx.createBiquadFilter(); vf.type = 'lowpass'; vf.frequency.value = 2200;
+    const wet = ctx.createGain(); wet.gain.value = 0.35;
+    verbIn.connect(vf); vf.connect(fb); fb.connect(verbIn); vf.connect(wet); wet.connect(master);
+    noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+    const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    return true;
+  }
+  function unlock(){
+    if (!init()) return;
+    if (ctx.state !== 'running') ctx.resume().then(() => { if (want !== cur) bgm(want); }, () => {});
+    else if (want !== cur) bgm(want);
+    if (cur && fileOk(cur) && fileEl(cur).paused) playFile(cur);   // 자동재생이 막혔던 경우 다시 시도
+  }
+  function env(g, t, dur, v, o){
+    const a = o.a || 0.005;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(v, t + a);
+    if (o.hold) g.gain.setValueAtTime(v, t + a + (dur - a) * o.hold);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  }
+  function out(node, dest, o){
+    let n = node;
+    if (o.lp || o.hp || o.bp){
+      const f = ctx.createBiquadFilter();
+      f.type = o.lp ? 'lowpass' : o.hp ? 'highpass' : 'bandpass';
+      f.frequency.value = o.lp || o.hp || o.bp; f.Q.value = o.q || 0.8;
+      n.connect(f); n = f;
+    }
+    n.connect(dest);
+    if (o.verb) n.connect(verbIn);
+  }
+  // 음 하나: f(Hz), t(시작), dur(길이)
+  function tone(dest, f, t, dur, o = {}){
+    const osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.type = o.type || 'sine';
+    osc.frequency.setValueAtTime(f, t);
+    if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t + (o.glide || dur));
+    env(g, t, dur, o.vol == null ? 0.2 : o.vol, o);
+    osc.connect(g); out(g, dest, o);
+    osc.start(t); osc.stop(t + dur + 0.05);
+  }
+  function noise(dest, t, dur, o = {}){
+    const src = ctx.createBufferSource(), g = ctx.createGain();
+    src.buffer = noiseBuf;
+    env(g, t, dur, o.vol == null ? 0.1 : o.vol, o);
+    src.connect(g); out(g, dest, o);
+    src.start(t, Math.random() * 1.5, dur + 0.05);
+  }
+  const N = (dest, n, t, dur, o) => tone(dest, mtof(n), t, dur, o);
+  const chance = p => Math.random() < p;
+
+  /* ---------------- 배경음악 ---------------- */
+  const B = () => bgmBus;
+  const TR = {
+    // 라이어 대기실: 느긋한 탐정 재즈 (워킹 베이스 + 부드러운 화음 + 비브라폰)
+    jazz: { bpm: 96, div: 2, play(s, t, sd){
+      const ch = [[62,65,69,72],[58,62,65,69],[55,58,62,65],[57,61,64,67]];
+      const bass = [[38,41,45,36],[34,38,41,33],[31,34,38,37],[33,37,40,37]];
+      const bar = Math.floor(s / 8) % 4, i = s % 8, tt = t + (s % 2 ? sd * 0.3 : 0);
+      if (i % 2 === 0) N(B(), bass[bar][i / 2], tt, sd * 1.8, { type: 'triangle', vol: 0.3, lp: 700 });
+      if (i === 0) ch[bar].forEach(n => N(B(), n, tt, sd * 7.5, { type: 'triangle', vol: 0.045, a: 0.04, hold: 0.4, lp: 1800, verb: true }));
+      if (i === 2 || i === 6) noise(B(), tt, 0.09, { vol: 0.05, hp: 6000 });
+      if (i % 2 === 1) noise(B(), tt, 0.04, { vol: 0.025, hp: 8000 });
+      if (chance(i % 2 ? 0.28 : 0.12)) N(B(), pick_([74,77,79,81,84,86]), tt, sd * 2.5, { vol: 0.07, verb: true });
+    }},
+    // 라이어 증언: 시계 초침 + 잔잔한 드론
+    think: { bpm: 100, div: 2, play(s, t, sd){
+      tone(B(), s % 2 ? 1250 : 1750, t, 0.03, { vol: 0.035 });
+      if (s % 16 === 0){ N(B(), 38, t, sd * 16, { vol: 0.08, a: 0.5, hold: 0.7 }); N(B(), 45, t, sd * 16, { vol: 0.04, a: 0.5, hold: 0.7 }); }
+      if (chance(0.1)) N(B(), pick_([62,65,67,69,72]), t, sd * 3, { type: 'triangle', vol: 0.05, lp: 2000, verb: true });
+    }},
+    // 라이어 토론: 긴장감 있는 펄스
+    tense: { bpm: 128, div: 2, play(s, t, sd){
+      const line = [38,38,38,38,38,38,39,38, 38,38,38,38,41,40,39,38];
+      N(B(), line[s % 16], t, sd * 0.9, { type: 'sawtooth', vol: 0.12, lp: 550 });
+      if (s % 2 === 0) tone(B(), 110, t, 0.16, { to: 45, vol: 0.32 });
+      else noise(B(), t, 0.05, { vol: 0.04, hp: 7000 });
+      if (s % 8 === 0) [62,65,68].forEach(n => N(B(), n, t, sd * 2, { type: 'sawtooth', vol: 0.025, lp: 1300 }));
+    }},
+    // 투표: 떨리는 현악 + 팀파니
+    suspense: { bpm: 66, div: 4, play(s, t, sd){
+      const set = Math.floor(s / 32) % 2 ? [49,52,55] : [50,53,57];
+      set.forEach(n => N(B(), n, t, sd * 1.1, { type: 'sawtooth', vol: 0.022, lp: 900 }));
+      if (s % 16 === 0){ tone(B(), 73, t, 1.2, { to: 58, vol: 0.4 }); noise(B(), t, 0.3, { vol: 0.08, lp: 300 }); }
+    }},
+    // 정체 발각·최후 변론: 심장 박동
+    heartbeat: { bpm: 60, div: 4, play(s, t, sd){
+      if (s % 4 === 0) tone(B(), 70, t, 0.18, { to: 40, vol: 0.55 });
+      if (s % 4 === 1) tone(B(), 62, t, 0.16, { to: 38, vol: 0.35 });
+      if (s % 16 === 0) tone(B(), 1046, t, 4, { vol: 0.018, a: 1.5, hold: 0.4 });
+    }},
+    // 마피아 대기실: 어두운 왈츠 (오르골 멜로디)
+    waltz: { bpm: 140, div: 1, play(s, t, sd){
+      const chords = [[57,60,64],[57,60,64],[50,53,57],[50,53,57],[52,56,59],[52,56,59],[57,60,64],[52,56,62]];
+      const roots = [45,45,38,38,40,40,45,40];
+      const mel = [76,null,77, 76,null,72, 74,null,77, 74,null,69, 71,null,74, 68,null,71, 69,null,72, 71,null,68];
+      const bar = Math.floor(s / 3) % 8, b = s % 3;
+      if (b === 0) N(B(), roots[bar], t, sd * 2.5, { type: 'triangle', vol: 0.28, lp: 700 });
+      else chords[bar].forEach(n => N(B(), n, t, sd * 0.7, { type: 'triangle', vol: 0.03, lp: 1500 }));
+      const m = mel[(s % 24)];
+      if (m){ N(B(), m, t, 0.9, { vol: 0.07, verb: true }); N(B(), m + 12, t, 0.5, { vol: 0.02 }); }
+    }},
+    // 마피아 밤: 낮은 드론 + 바람 + 귀뚜라미 + 부엉이
+    night: { bpm: 60, div: 2, play(s, t, sd){
+      if (s % 16 === 0){ N(B(), 33, t, sd * 16, { vol: 0.12, a: 1.5, hold: 0.7 }); N(B(), 40, t, sd * 16, { vol: 0.05, a: 2, hold: 0.6 }); }
+      if (s % 8 === 0) noise(B(), t, sd * 8, { vol: 0.04, a: sd * 3, bp: 300 + Math.random() * 500, q: 1.5 });
+      if (chance(0.3)) [0, 0.06, 0.12].forEach(o => tone(B(), 4200, t + o, 0.035, { vol: 0.01 }));
+      if (chance(0.025)){ tone(B(), 392, t, 0.45, { to: 370, vol: 0.05, a: 0.05 }); tone(B(), 370, t + 0.6, 0.7, { to: 330, vol: 0.05, a: 0.05 }); }
+    }},
+    // 마피아 낮: 밝은 아르페지오 + 새소리
+    day: { bpm: 100, div: 2, play(s, t, sd){
+      const ch = [[60,64,67,72],[57,60,64,69],[53,57,60,65],[55,59,62,67]];
+      const c = ch[Math.floor(s / 8) % 4], i = s % 8;
+      N(B(), c[i % 4] + (i >= 4 ? 12 : 0), t, 0.35, { type: 'triangle', vol: 0.06, lp: 2600 });
+      if (i === 0) N(B(), c[0] - 24, t, sd * 7, { vol: 0.14, hold: 0.3 });
+      if (chance(0.05)){ tone(B(), 2600, t, 0.08, { to: 3600, vol: 0.02 }); tone(B(), 3000, t + 0.12, 0.08, { to: 3800, vol: 0.02 }); }
+    }}
+  };
+
+  /* ---------------- 배경음악 파일 (대기실·증언·토론) ---------------- */
+  // 곡을 서로 바꾸려면 src의 [ ] 부분을 통째로 맞바꾸세요.
+  // gain: 곡별 음량 보정 (0~1). 음악이 크거나 작으면 이 값만 바꾸세요.
+  const FILES = {
+    jazz:  { src: ["Clue_in_the_Air.mp3", "Clue in the Air.mp3"], gain: 0.9 },    // 대기실
+    think: { src: ["Board Game Whispers.mp3", "Board_Game_Whispers.mp3"], gain: 0.7 },   // 증언 (한 명씩 설명)
+    tense: { src: ["The Sneaky Heist.mp3", "The_Sneaky_Heist.mp3"], gain: 0.8 }       // 자유 토론
+  };
+  let fadeTimer = null;
+  const fileOk = n => !!FILES[n] && !FILES[n].bad;
+  function fileEl(n){
+    const f = FILES[n];
+    if (!f.el){
+      f.lvl = 0; f.el = new Audio(); f.el.loop = true; f.el.preload = 'auto'; f.el.volume = 0;
+      let i = 0;   // src의 이름을 앞에서부터 차례로 시도
+      f.el.onerror = () => { if (++i < f.src.length){ f.el.src = encodeURI(f.src[i]); if (cur === n) playFile(n); return; } f.bad = true; if (cur === n){ step = 0; nextT = ctx.currentTime + 0.05; } };   // 합성 음악으로 대체
+      f.el.src = encodeURI(f.src[0]);
+    }
+    return f.el;
+  }
+  function preload(){ Object.keys(FILES).forEach(fileEl); }
+  function playFile(n){ const p = fileEl(n).play(); if (p) p.catch(() => {}); }
+  // 곡이 바뀔 때 부드럽게 줄이고 키움. 음량·ON/OFF 변경도 여기서 반영
+  function fadeFiles(){
+    if (fadeTimer) return;
+    let last = performance.now();
+    fadeTimer = setInterval(() => {
+      const now = performance.now(), d = (now - last) / 1000; last = now;
+      let busy = false;
+      Object.keys(FILES).forEach(n => {
+        const f = FILES[n]; if (!f.el) return;
+        const goal = n === cur && S.bgm ? 1 : 0;
+        f.lvl = goal > f.lvl ? Math.min(goal, f.lvl + d) : Math.max(goal, f.lvl - d);
+        f.el.volume = Math.min(1, f.lvl * f.gain * BGM_LEVEL * S.vol);
+        if (f.lvl !== goal) busy = true;
+        else if (n !== cur && !f.el.paused) f.el.pause();
+      });
+      if (!busy){ clearInterval(fadeTimer); fadeTimer = null; }
+    }, 40);
+  }
+
+  function sched(){
+    if (!ctx || !cur || !TR[cur] || fileOk(cur)) return;
+    const tr = TR[cur], sd = 60 / tr.bpm / tr.div;
+    if (nextT < ctx.currentTime - 0.5) nextT = ctx.currentTime + 0.05;   // 탭이 잠시 멈췄다 돌아온 경우
+    while (nextT < ctx.currentTime + 0.2){ try { tr.play(step, nextT, sd); } catch(e){} nextT += sd; step++; }
+  }
+  function bgm(name){
+    want = name || null;
+    if (!ctx) return;
+    if (ctx.state !== 'running'){ ctx.resume().then(() => { if (ctx.state === 'running' && want !== cur) bgm(want); }, () => {}); return; }
+    if (want === cur) return;
+    cur = want; step = 0; nextT = ctx.currentTime + 0.15;
+    if (cur && fileOk(cur)){ const el = fileEl(cur); try { el.currentTime = 0; } catch(e){} playFile(cur); }
+    fadeFiles();
+    const now = ctx.currentTime;
+    bgmBus.gain.cancelScheduledValues(now);
+    bgmBus.gain.setValueAtTime(0.0001, now);
+    bgmBus.gain.linearRampToValueAtTime(S.bgm ? BGM_LEVEL : 0, now + 1);
+    if (cur && !timer) timer = setInterval(sched, 30);
+    if (!cur && timer){ clearInterval(timer); timer = null; }
+  }
+
+  /* ---------------- 효과음 ---------------- */
+  const X = () => sfxBus;
+  const gong = (t, f, v) => [1, 2.4, 3.9, 5.6].forEach((m, i) => tone(X(), f * m, t, 3.5 - i * 0.5, { vol: v * [1, .4, .2, .1][i], verb: true }));
+  const timp = (t, v) => { tone(X(), 75, t, 0.9, { to: 55, vol: v }); noise(X(), t, 0.2, { vol: v * 0.2, lp: 400 }); };
+  const FX = {
+    join(t){ tone(X(), 880, t, 0.2, { vol: 0.13 }); tone(X(), 1320, t + 0.09, 0.3, { vol: 0.13, verb: true }); },
+    tick(t){ tone(X(), 1500, t, 0.05, { vol: 0.12 }); },
+    blip(t){ tone(X(), 660, t, 0.08, { vol: 0.07 }); },
+    hurry(t){ [0, .16, .42, .58].forEach((o, i) => tone(X(), i % 2 ? 1175 : 880, t + o, 0.13, { type: 'square', vol: 0.07, lp: 3200 })); },
+    buzzer(t){ [110, 116].forEach(f => tone(X(), f, t, 0.75, { type: 'sawtooth', vol: 0.14, lp: 900, hold: 0.7 })); },
+    start(t){ noise(X(), t, 0.55, { vol: 0.15, a: 0.4, bp: 1200, q: 0.6 }); tone(X(), 90, t + 0.45, 0.6, { to: 40, vol: 0.5 });
+      [50,57,62].forEach(n => N(X(), n, t + 0.45, 1.3, { type: 'sawtooth', vol: 0.05, lp: 1500, verb: true })); },
+    next(t){ tone(X(), 988, t, 0.15, { type: 'triangle', vol: 0.1 }); tone(X(), 1318, t + 0.07, 0.2, { type: 'triangle', vol: 0.1 }); },
+    gong(t){ gong(t, 98, 0.3); },
+    alert(t){ [880, 660, 880, 660].forEach((f, i) => tone(X(), f, t + i * 0.13, 0.12, { type: 'triangle', vol: 0.1 })); },
+    tie(t){ tone(X(), 440, t, 0.3, { type: 'triangle', to: 415, vol: 0.1 }); tone(X(), 392, t + 0.32, 0.5, { type: 'triangle', to: 370, vol: 0.1 }); },
+    caught(t){ noise(X(), t, 0.15, { vol: 0.4, lp: 1500 }); tone(X(), 60, t, 0.4, { to: 35, vol: 0.5 });
+      [50,51,56].forEach(n => N(X(), n, t + 0.02, 1, { type: 'sawtooth', vol: 0.06, lp: 2000, verb: true })); },
+    ding(t){ tone(X(), 1318, t, 0.7, { vol: 0.14, verb: true }); },
+    fanfare(t){ [72,76,79].forEach((n, i) => N(X(), n, t + i * 0.12, 0.2, { type: 'triangle', vol: 0.12 }));
+      [72,76,79,84].forEach(n => N(X(), n, t + 0.36, 1.4, { type: 'sawtooth', vol: 0.045, lp: 3000, hold: 0.4, verb: true })); timp(t + 0.36, 0.4); },
+    liarwin(t){ [67,66,65,64].forEach((n, i) => N(X(), n, t + i * 0.15, 0.16, { type: 'triangle', vol: 0.11 }));
+      N(X(), 43, t + 0.65, 0.9, { type: 'sawtooth', vol: 0.1, lp: 600 }); noise(X(), t + 0.95, 0.5, { vol: 0.07, hp: 6000 }); },
+    nightfall(t){ gong(t, 73, 0.32); noise(X(), t, 2.5, { vol: 0.05, a: 0.8, bp: 400, q: 1.2 }); },
+    dawn(t){ [79,84,88].forEach((n, i) => { N(X(), n, t + i * 0.25, 1.5, { vol: 0.09, verb: true }); tone(X(), mtof(n) * 2.76, t + i * 0.25, 0.6, { vol: 0.02 }); }); },
+    death(t){ tone(X(), 55, t, 0.7, { to: 30, vol: 0.55 }); [45,46,52].forEach(n => N(X(), n, t, 1.7, { type: 'sawtooth', vol: 0.06, lp: 800, verb: true })); },
+    saved(t){ [72,76,79,84,88].forEach((n, i) => N(X(), n, t + i * 0.07, 0.45, { type: 'triangle', vol: 0.07, verb: true })); },
+    gavel(t){ [0, 0.28].forEach(o => { noise(X(), t + o, 0.08, { vol: 0.5, bp: 900, q: 3 }); tone(X(), 180, t + o, 0.12, { to: 120, vol: 0.3 }); }); },
+    mafiawin(t){ for (let i = 0; i < 10; i++) tone(X(), 70, t + i * 0.05, 0.1, { vol: 0.12 }); timp(t + 0.5, 0.5);
+      [45,48,52].forEach(n => N(X(), n, t + 0.5, 2, { type: 'sawtooth', vol: 0.08, lp: 900, hold: 0.4, verb: true })); }
+  };
+  function sfx(name, delay){
+    if (!ctx || ctx.state !== 'running' || !FX[name]) return;
+    FX[name](ctx.currentTime + 0.02 + (delay || 0));
+  }
+  function setBgm(v){ S.bgm = v; save(); fadeFiles(); if (ctx){ bgmBus.gain.cancelScheduledValues(ctx.currentTime); bgmBus.gain.setTargetAtTime(v ? BGM_LEVEL : 0, ctx.currentTime, 0.2); } }
+  function setSfx(v){ S.sfx = v; save(); if (ctx) sfxBus.gain.setTargetAtTime(v ? 1 : 0, ctx.currentTime, 0.05); }
+  function setVol(v){ S.vol = v; save(); fadeFiles(); if (ctx) master.gain.setTargetAtTime(v, ctx.currentTime, 0.05); }
+  function setPhone(v){ S.phone = v; save(); }
+  // 효과음 여러 개를 1.1초 간격으로 차례로
+  function cues(list){ (list || []).filter(Boolean).forEach((n, i) => sfx(n, i * 1.1)); }
+  document.addEventListener('pointerdown', unlock, true);
+  document.addEventListener('keydown', unlock, true);
+  return { S, unlock, preload, bgm, sfx, cues, setBgm, setSfx, setVol, setPhone };
+})();
+const pick_ = a => a[Math.floor(Math.random() * a.length)];
+</script>
+<script>
+'use strict';
+/* ============================================================
+   라이어 게임 — 진행자 1명 + 참가자 최대 20명
+   진행자 브라우저가 서버 역할을 하고, 참가자는 PeerJS(WebRTC)로 직접 연결됩니다.
+   별도 서버 없이 GitHub Pages 같은 정적 호스팅에서 동작합니다.
+   ============================================================ */
+const POINTS = { escape: 3, guess: 3, vote: 1, team: 1 };   // 고정 점수 규칙
+const PREFIX = 'liargame-kr-v1-';   // 다른 사람의 게임과 방 ID가 겹치지 않게 하는 접두어
+const MAX_PLAYERS = 20;
+const MIN_PLAYERS = 3;
+
+const WORDS = {
+  '음식': ['김치찌개','된장찌개','비빔밥','불고기','삼겹살','떡볶이','순대','라면','짜장면','짬뽕','탕수육','치킨','피자','햄버거','초밥','냉면','칼국수','김밥','만두','갈비탕','삼계탕','족발','보쌈','파스타','스테이크','카레','돈까스','우동','마라탕','붕어빵','호떡','아이스크림','샌드위치','쌀국수','감자탕','부대찌개','순두부찌개','김치볶음밥','잡채','닭갈비','찜닭','곱창','막창','육회','회','해물파전','김치전','떡국','미역국','설렁탕','국밥','양꼬치','훠궈','타코','핫도그','오므라이스','규동','라멘','팟타이','짜파게티','어묵','닭강정','전복죽','비빔냉면','쭈꾸미볶음','낙지볶음','김치찜','제육볶음'],
+  '세계음식': ['똠얌꿍','월남쌈','분짜','반미','나시고렝','카오팟','딤섬','샤오롱바오','마파두부','꿔바로우','깐풍기','북경오리','동파육','탄탄면','텐동','샤브샤브','스키야키','오야코동','낫토','미소된장국','탄두리치킨','난','케밥','후무스','무사카','뇨키','라자냐','리조또','카르보나라','봉골레파스타','뽀모도로','빠에야','가스파초','하몽','부리또','퀘사디아','엔칠라다','과카몰리','세비체','슈하스코','피시앤칩스','슈바인학센','굴라시','퐁듀','라따뚜이','푸아그라','에스카르고','바게트','크림스튜','맥앤치즈','바비큐폭립','클램차우더','시저샐러드','보르시'],
+  '술안주·야식': ['골뱅이무침','먹태','노가리','마른오징어','계란말이','계란찜','감자튀김','치즈스틱','닭발','닭똥집','오돌뼈','곱창전골','두부김치','파전','부추전','도토리묵','홍어','과메기','육전','모둠회','조개구이','새우튀김','어묵탕','홍합탕','알탕','번데기탕','나초','치즈플래터','과일안주','소시지야채볶음','황도','간장치킨','양념치킨','파닭','보쌈','불족발','쟁반국수','야식라면','닭꼬치','은행구이','감바스','콘치즈','쥐포','한치','꼬막무침','연어회','타코와사비','오코노미야키','타코야끼','마른안주'],
+  '과자·간식': ['새우깡','감자칩','초코파이','빼빼로','오징어땅콩','꼬깔콘','홈런볼','칸쵸','고래밥','포카칩','양파링','맛동산','오예스','몽쉘','쿠크다스','에이스','웨하스','팝콘','뻥튀기','강냉이','누룽지','건빵','달고나','솜사탕','껌','풍선껌','막대사탕','박하사탕','캐러멜','곰젤리','육포','쥐포','오징어다리','김부각','고구마말랭이','군고구마','군밤','찐옥수수','번데기','계란빵','호두과자','땅콩과자','꿀떡','시리얼','에너지바','소시지','핫바','삼각김밥','컵라면','구운계란','치즈볼','나초','견과류','건포도'],
+  '음료·디저트': ['아메리카노','카페라떼','카푸치노','바닐라라떼','녹차','홍차','밀크티','버블티','핫초코','식혜','수정과','콜라','사이다','오렌지주스','레몬에이드','스무디','우유','두유','요구르트','막걸리','소주','맥주','와인','칵테일','위스키','케이크','마카롱','도넛','크로플','와플','팬케이크','쿠키','브라우니','티라미수','푸딩','젤리','초콜릿','사탕','빙수','약과','떡','붕어빵','호떡','탕후루','크루아상','츄러스','에그타르트','슈크림','치즈케이크','아이스크림','에스프레소','콜드브루','아인슈페너','카페모카','카라멜 마끼아또','말차라떼','자몽에이드','아이스티','캐모마일차','유자차','쌍화차','대추차','율무차','생강차','매실차','미숫가루','보리차','이온음료','에너지드링크','탄산수','바나나우유','초코우유','딸기우유','하이볼','사케','샴페인','생크림케이크','롤케이크','초코케이크','타르트','스콘','머핀','휘낭시에','마들렌','까눌레','소금빵','젤라또','소프트아이스크림','파르페','요거트아이스크림','양갱','한과','두바이초콜릿','붕어싸만코'],
+  '과일·채소': ['사과','배','포도','딸기','수박','참외','복숭아','바나나','오렌지','귤','레몬','키위','망고','파인애플','체리','블루베리','감','자몽','멜론','아보카도','당근','감자','고구마','양파','마늘','오이','토마토','배추','브로콜리','시금치','버섯','옥수수','호박','가지','파프리카','자두','살구','석류','무화과','라임','코코넛','두리안','리치','용과','패션프루트','한라봉','샤인머스캣','대추','밤','유자','매실','오디','방울토마토','무','대파','쪽파','부추','상추','깻잎','양배추','콜리플라워','셀러리','아스파라거스','연근','우엉','도라지','고사리','콩나물','숙주','피망','고추','생강','비트','케일','청경채','단호박','애호박','양상추','미나리'],
+  '동물': ['강아지','고양이','사자','호랑이','코끼리','기린','얼룩말','판다','원숭이','펭귄','돌고래','상어','고래','독수리','부엉이','앵무새','토끼','거북이','뱀','악어','캥거루','코알라','하마','곰','여우','늑대','다람쥐','햄스터','낙타','문어','오징어','개구리','사슴','말','젖소','돼지','닭','오리','양','염소','고릴라','침팬지','치타','표범','하이에나','코뿔소','북극곰','물개','해파리','불가사리','게','가재','새우','나비','벌','개미','거미','모기','잠자리','무당벌레','달팽이','고슴도치','너구리','두더지','박쥐','공작새','홍학','까마귀','비둘기','참새','백조','미어캣','나무늘보','알파카','수달'],
+  '바다생물': ['고등어','갈치','삼치','참치','연어','광어','우럭','도미','조기','명태','대구','멸치','꽁치','장어','복어','아귀','가오리','해마','흰동가리','개복치','망둥어','날치','피라냐','범고래','대왕고래','돌고래','상어','고래상어','망치상어','바다거북','바다사자','바다표범','해달','매너티','펭귄','문어','낙지','주꾸미','오징어','꼴뚜기','해파리','말미잘','산호','불가사리','성게','해삼','멍게','전복','소라','조개','홍합','굴','가리비','꼬막','꽃게','대게','킹크랩','랍스터','새우','소라게','따개비','미역','다시마','플랑크톤'],
+  '꽃·나무': ['장미','튤립','해바라기','코스모스','국화','백합','카네이션','수국','라벤더','민들레','개나리','진달래','철쭉','벚꽃','목련','동백꽃','무궁화','나팔꽃','안개꽃','수선화','연꽃','모란','작약','프리지아','히아신스','팬지','데이지','제비꽃','유채꽃','메밀꽃','할미꽃','에델바이스','선인장','다육이','몬스테라','스투키','산세베리아','행운목','관엽식물','소나무','대나무','은행나무','단풍나무','느티나무','버드나무','야자수','바오밥나무','편백나무','전나무','자작나무','네잎클로버','강아지풀','갈대','억새','잔디','이끼','고사리','파리지옥','담쟁이덩굴'],
+  '신체': ['머리','머리카락','이마','눈썹','눈','속눈썹','코','입','입술','이빨','혀','귀','볼','턱','목','어깨','팔','팔꿈치','손목','손','손가락','손톱','가슴','배','배꼽','허리','엉덩이','다리','무릎','발목','발','발가락','발뒤꿈치','등','척추','심장','폐','위','간','뇌','뼈','근육','피부','혈관','보조개','주근깨','쇄골','정강이','종아리','겨드랑이','손바닥','손등','발바닥','새끼손가락','엄지손가락','약지','허벅지','옆구리','갈비뼈','뒤통수','관자놀이','콧구멍','콧수염','턱수염','잇몸','어금니','사랑니','송곳니','목젖','성대','쌍꺼풀','눈동자','눈꺼풀','귓불','고막','신장','대장','맹장','방광','지문','손금','복근','점','흉터','정수리','가르마'],
+  '자연·날씨': ['비','눈','바람','태풍','번개','천둥','무지개','안개','우박','황사','미세먼지','장마','폭염','한파','소나기','서리','이슬','구름','해','달','별','은하수','유성','일식','월식','오로라','지진','화산','쓰나미','홍수','가뭄','산','바다','강','호수','폭포','계곡','사막','빙하','섬','동굴','숲','초원','늪','절벽','해변','노을','일출','고드름','눈사람','단풍','벚꽃','파도','밀물','썰물','갯벌','모래사장','계단식논','들판','언덕','오솔길','옹달샘','온천','간헐천','용암','마그마','운석','혜성','블랙홀','초승달','보름달','북극성','북두칠성','새벽안개','첫눈','함박눈','진눈깨비','눈사태','산사태','회오리바람','꽃샘추위','열대야','산호초','석양','그림자','메아리'],
+  '우주·과학': ['태양','지구','달','수성','금성','화성','목성','토성','천왕성','해왕성','명왕성','은하수','블랙홀','별똥별','혜성','운석','소행성','인공위성','우주정거장','우주선','로켓','우주복','무중력','외계인','달착륙','천체망원경','별자리','일식','월식','빅뱅','중력','자석','전기','번개','원자','분자','산소','수소','이산화탄소','현미경','비커','스포이트','알코올램프','온도계','돋보기','세포','DNA','바이러스','세균','공룡','화석','진화','화산폭발','지진','로봇','인공지능','3D프린터','드론','자율주행차','복제인간','방사능','원자력발전소','태양광발전','주기율표','상대성이론'],
+  '장소': ['학교','병원','공항','지하철역','놀이공원','동물원','수족관','영화관','도서관','박물관','찜질방','PC방','노래방','편의점','백화점','카페','헬스장','수영장','해수욕장','캠핑장','스키장','경찰서','소방서','우체국','은행','교회','절','결혼식장','미용실','시장','호텔','대학교','군대','볼링장','기차역','버스터미널','고속도로휴게소','주유소','세차장','주차장','마트','약국','치과','한의원','장례식장','법원','시청','구청','교도소','유치원','독서실','학원','코인세탁소','사우나','키즈카페','방탈출카페','만화카페','보드게임카페','오락실','클럽','포장마차','술집','고깃집','횟집','빵집','꽃집','서점','문구점','무인도','사막','정글','남극','우주정거장','등대','동굴','폭포','온천','목장','과수원','공장','항구','성당','궁궐'],
+  '나라': ['한국','일본','중국','미국','캐나다','멕시코','브라질','아르헨티나','영국','프랑스','독일','이탈리아','스페인','포르투갈','네덜란드','스위스','러시아','인도','태국','베트남','필리핀','인도네시아','호주','뉴질랜드','이집트','남아공','튀르키예','그리스','사우디아라비아','몽골','싱가포르','스웨덴','노르웨이','핀란드','케냐','덴마크','벨기에','오스트리아','폴란드','체코','헝가리','아일랜드','아이슬란드','우크라이나','크로아티아','칠레','페루','콜롬비아','쿠바','자메이카','모로코','나이지리아','에티오피아','탄자니아','이스라엘','이란','이라크','아랍에미리트','카타르','파키스탄','네팔','스리랑카','말레이시아','캄보디아','라오스','미얀마','대만','북한','카자흐스탄','우즈베키스탄','피지','마다가스카르','바티칸','모나코','룩셈부르크'],
+  '세계 도시': ['도쿄','오사카','교토','후쿠오카','삿포로','베이징','상하이','홍콩','마카오','타이베이','방콕','푸켓','치앙마이','하노이','다낭','호치민','나트랑','싱가포르','쿠알라룸푸르','코타키나발루','발리','세부','마닐라','보라카이','괌','사이판','하와이','뉴욕','로스앤젤레스','라스베이거스','샌프란시스코','시카고','워싱턴','밴쿠버','토론토','멕시코시티','칸쿤','리우데자네이루','부에노스아이레스','런던','파리','로마','베네치아','밀라노','피렌체','바르셀로나','마드리드','리스본','베를린','뮌헨','프라하','빈','부다페스트','취리히','암스테르담','모스크바','이스탄불','아테네','산토리니','두바이','카이로','케이프타운','시드니','멜버른','오클랜드'],
+  '세계 명소': ['에펠탑','루브르박물관','개선문','베르사유궁전','몽생미셸','빅벤','런던아이','타워브리지','버킹엄궁전','스톤헨지','콜로세움','트레비분수','피사의 사탑','바티칸성당','사그라다파밀리아','알람브라궁전','노이슈반슈타인 성','브란덴부르크문','파르테논신전','알프스산맥','융프라우','성바실리성당','피라미드','스핑크스','사하라사막','빅토리아폭포','킬리만자로','타지마할','갠지스강','에베레스트','만리장성','자금성','장가계','앙코르와트','하롱베이','마리나베이 샌즈','후지산','도쿄타워','오사카성','유니버설 스튜디오','디즈니랜드','자유의 여신상','타임스퀘어','센트럴파크','금문교','그랜드캐니언','나이아가라폭포','러시모어산','할리우드','백악관','마추픽추','이구아수폭포','아마존강','우유니 소금사막','모아이석상','오페라하우스','울루루','그레이트 배리어 리프','부르즈할리파','오로라 빌리지'],
+  '국내 도시·지역': ['서울','부산','대구','인천','광주','대전','울산','세종','수원','성남','용인','고양','파주','김포','강릉','속초','춘천','원주','평창','정선','청주','충주','천안','공주','부여','태안','전주','군산','익산','남원','여수','순천','목포','담양','보성','포항','경주','안동','구미','울릉도','독도','창원','진주','통영','거제','남해','제주도','서귀포','강남','홍대','이태원','명동','종로','여의도','잠실','성수동','해운대','광안리','판교','송도'],
+  '국내 여행지': ['경복궁','창덕궁','남산타워','롯데월드타워','63빌딩','광화문','남대문시장','동대문 디자인 플라자','북촌한옥마을','청계천','한강공원','롯데월드','에버랜드','서울랜드','코엑스','국립중앙박물관','북한산','임진각','판문점','남이섬','아침고요수목원','헤이리마을','한국민속촌','수원화성','정동진','설악산','오죽헌','대관령 양떼목장','낙산사','전주한옥마을','내장산','지리산','순천만습지','여수밤바다','보성녹차밭','죽녹원','불국사','석굴암','첨성대','하회마을','해운대해수욕장','자갈치시장','감천문화마을','태종대','한라산','성산일출봉','우도','천지연폭포','만장굴','주상절리','올레길','백록담','독립기념관','속리산','대천해수욕장','안면도','을왕리해수욕장','월미도','차이나타운'],
+  '탈것': ['자동차','버스','택시','트럭','오토바이','자전거','킥보드','기차','KTX','지하철','비행기','헬리콥터','배','요트','잠수함','로켓','우주선','열기구','구급차','소방차','경찰차','레미콘','굴착기','지게차','트랙터','유모차','휠체어','케이블카','곤돌라','모노레일','크루즈','카누','제트스키','스포츠카','캠핑카','마차','인력거','썰매','리무진','견인차','쓰레기차','덤프트럭','이층버스','스쿨버스','전동휠','스케이트보드','행글라이더','비행선','드론','트램','수상택시','나룻배','돛단배','뗏목','카약','오리배','세그웨이','인라인스케이트','경운기','불도저','로드롤러','탱크','장갑차','전투기','항공모함','어선','여객선','해적선','관광버스','고속버스','마을버스','푸드트럭','골프카트','스노모빌','스키리프트','산악자전거','세발자전거','전기차','트레일러','패러글라이더'],
+  '캠핑·여행용품': ['텐트','타프','침낭','캠핑의자','캠핑테이블','랜턴','버너','코펠','화로대','숯','장작','토치','부탄가스','아이스박스','해먹','돗자리','모기향','모기장','손전등','나침반','지도','등산화','등산스틱','배낭','물통','맥가이버칼','밧줄','구급상자','우비','핫팩','쌍안경','낚싯대','구명조끼','튜브','물안경','오리발','스노클','비치타월','파라솔','선크림','여권','비자','비행기표','캐리어','목베개','안대','귀마개','어댑터','환전','유심칩','여행자보험','기념품','셀카봉','가이드북','면세점','호스텔','게스트하우스','글램핑','캠핑카','패키지여행','배낭여행','기내식','시차적응','히치하이킹','마그넷'],
+  '물건': ['냉장고','세탁기','에어컨','선풍기','전자레인지','노트북','스마트폰','이어폰','우산','안경','시계','지갑','가방','칫솔','거울','베개','이불','의자','책상','침대','소파','텔레비전','리모컨','가위','볼펜','지우개','연필','컵','숟가락','젓가락','냄비','프라이팬','헤어드라이어','청소기','손톱깎이','치약','샴푸','수건','비누','면도기','빗','휴지','물티슈','쓰레기통','빗자루','걸레','다리미','정수기','밥솥','토스터','믹서기','커피머신','에어프라이어','가습기','공기청정기','전기장판','손전등','건전지','충전기','멀티탭','마우스','키보드','모니터','프린터','계산기','달력','액자','화분','캔들','향수','립스틱','마스크','장갑','목도리','모자','신발','슬리퍼','열쇠','자물쇠','망치','드라이버','줄자','테이프','풀','스테이플러','돋보기','망원경','카메라','텀블러'],
+  '주방용품': ['도마','식칼','과도','국자','뒤집개','주걱','집게','거품기','채반','체','강판','감자칼','병따개','와인오프너','캔따개','계량컵','계량스푼','주방저울','믹싱볼','뚝배기','압력솥','전골냄비','찜기','프라이팬','웍','석쇠','불판','가스레인지','인덕션','오븐','토스터','믹서기','착즙기','전기포트','밥솥','식기세척기','냉장고','김치냉장고','앞치마','주방장갑','수세미','주방세제','행주','고무장갑','랩','쿠킹호일','지퍼백','종이컵','일회용비닐장갑','키친타월','밀폐용기','도시락통','보온병','머그컵','와인잔','소주잔','맥주잔','접시','밥그릇','국그릇','쟁반','식판','포크','나이프','빨대','이쑤시개','후추통','소금통','김치통','항아리','절구'],
+  '집·인테리어': ['현관','신발장','거실','안방','화장실','욕조','변기','세면대','샤워기','베란다','옥상','다락방','지하실','창고','계단','엘리베이터','초인종','도어록','현관문','창문','방충망','커튼','블라인드','벽지','장판','마룻바닥','천장','형광등','스탠드','샹들리에','콘센트','스위치','보일러','벽난로','온돌','소파','식탁','화장대','옷장','서랍장','책장','행거','옷걸이','이층침대','매트리스','베개','러그','카펫','액자','벽시계','거울','화분','디퓨저','쿠션','빈백','흔들의자','안마의자','빨래건조대','쓰레기통','우편함','마당','정원','울타리','아파트','원룸','옥탑방','반지하','펜트하우스','한옥'],
+  '옷·패션': ['티셔츠','셔츠','블라우스','니트','후드티','맨투맨','청바지','슬랙스','반바지','치마','원피스','정장','넥타이','조끼','코트','패딩','점퍼','가디건','트렌치코트','레깅스','잠옷','수영복','한복','교복','양말','스타킹','운동화','구두','샌들','부츠','슬리퍼','하이힐','모자','비니','선글라스','귀걸이','목걸이','반지','팔찌','시계','벨트','백팩','클러치','스카프','목도리','장갑','우비','앞치마','턱시도','웨딩드레스','트레이닝복','레인코트','롱패딩','경량패딩','무스탕','청자켓','가죽자켓','야상','카고바지','멜빵바지','나팔바지','미니스커트','롱스커트','와이셔츠','폴로셔츠','민소매','크롭티','목폴라','내복','수면잠옷','발목양말','장화','크록스','고무신','가락지','머리띠','머리끈','브로치','나비넥타이','에코백','크로스백','힙색','밀짚모자','베레모','방탄조끼','드레스','군복','비옷'],
+  '화장품·뷰티': ['스킨','로션','에센스','수분크림','아이크림','선크림','마스크팩','미스트','클렌징폼','클렌징오일','파운데이션','쿠션팩트','컨실러','파우더','블러셔','하이라이터','쉐딩','아이섀도','아이라이너','마스카라','속눈썹','뷰러','눈썹칼','아이브로우','립스틱','립밤','틴트','립글로스','매니큐어','네일스티커','젤네일','향수','바디로션','바디워시','핸드크림','샴푸','린스','헤어에센스','헤어팩','염색약','왁스','헤어스프레이','고데기','헤어롤','드라이기','면도크림','제모크림','때밀이수건','족집게','화장솜','면봉','퍼프','기름종이','파마','탈색','단발머리','앞머리','가발','보톡스','필러','쌍꺼풀수술','피부과','퍼스널컬러'],
+  '쇼핑·돈': ['현금','동전','지폐','신용카드','체크카드','통장','비밀번호','ATM','저금통','적금','대출','이자','주식','비트코인','부동산','월세','전세','복권','로또','세금','영수증','할인쿠폰','포인트','상품권','기프티콘','백화점','마트','시장','편의점','아울렛','면세점','중고거래','온라인쇼핑','택배','새벽배송','무료배송','장바구니','쇼핑카트','계산대','바코드','가격표','환불','교환','반품','품절','한정판','오픈런','세일','블랙프라이데이','1+1행사','시식코너','충동구매','짝퉁','명품가방','경품추첨','홈쇼핑','용돈','세뱃돈','비상금','계모임','더치페이','축의금','보증금','흥정','바가지'],
+  '앱·브랜드': ['카카오톡','인스타그램','유튜브','페이스북','틱톡','트위터','네이버','구글','다음','디스코드','넷플릭스','디즈니플러스','티빙','쿠팡','배달의민족','요기요','당근마켓','무신사','올리브영','다이소','토스','카카오택시','카카오맵','네이버지도','에어비앤비','야놀자','멜론','스포티파이','삼성','애플','엘지','현대자동차','기아','테슬라','벤츠','포르쉐','페라리','나이키','아디다스','뉴발란스','컨버스','크록스','유니클로','자라','샤넬','루이비통','구찌','에르메스','롤렉스','이케아','레고','닌텐도','스타벅스','메가커피','이디야커피','맥도날드','버거킹','롯데리아','맘스터치','서브웨이','KFC','배스킨라빈스','던킨','파리바게뜨','뚜레쥬르','CU','GS25','세븐일레븐','이마트','코스트코','코카콜라','펩시','레드불'],
+  '병원·건강': ['감기','독감','두통','복통','몸살','배탈','변비','설사','알레르기','비염','충치','치통','근육통','골절','화상','멍','코피','멀미','식중독','수족구','불면증','탈모','무좀','여드름','디스크','오십견','안구건조증','체온계','혈압계','청진기','주사','링거','알약','물약','가루약','연고','소독약','반창고','붕대','깁스','목발','파스','마스크','진통제','소화제','비타민','유산균','홍삼','한약','침','부항','엑스레이','MRI','내시경','건강검진','피검사','혈액형','헌혈','예방접종','응급실','수술실','입원','병문안','환자복','처방전','심폐소생술','다이어트','금연','물리치료'],
+  '색깔·모양': ['빨강','주황','노랑','초록','파랑','남색','보라','분홍','하늘색','연두색','갈색','베이지','회색','검정','하양','금색','은색','민트색','무지개색','형광색','투명','살구색','와인색','카키색','동그라미','세모','네모','마름모','오각형','육각형','별모양','하트','초승달모양','십자가','화살표','나선형','물방울모양','도넛모양','정육면체','구','원뿔','피라미드모양','원기둥','지그재그','물결무늬','줄무늬','체크무늬','땡땡이무늬','호피무늬','얼룩무늬','꽃무늬','바둑판무늬','물음표','느낌표','더하기','무한대','소용돌이','그라데이션'],
+  '직업': ['의사','간호사','경찰관','소방관','선생님','요리사','미용사','변호사','판사','기자','아나운서','가수','배우','개그맨','운동선수','파일럿','승무원','택배기사','프로그래머','디자이너','사진작가','농부','어부','군인','우주비행사','약사','수의사','건축가','바리스타','웹툰작가','유튜버','마술사','택시기사','은행원','소설가','치과의사','한의사','검사','경호원','탐정','제빵사','소믈리에','바텐더','플로리스트','네일아티스트','메이크업아티스트','모델','성우','작곡가','지휘자','피아니스트','화가','조각가','큐레이터','사서','통역사','번역가','상담사','사회복지사','보육교사','물리치료사','환경미화원','경비원','집배원','버스기사','기관사','선장','정비사','목수','전기기사','배관공','과학자','교수','국회의원','대통령','외교관','스튜어디스','프로게이머','BJ','쇼호스트','웨딩플래너','부동산중개사','회계사','세무사','공무원'],
+  '직장생활': ['출근','퇴근','야근','회식','월급','연봉협상','보너스','연차','반차','휴가','병가','재택근무','지옥철','출장','면접','이력서','자기소개서','인턴','신입사원','대리','과장','부장','사장','회의','보고서','결재','프레젠테이션','명함','사원증','법인카드','탕비실','믹스커피','구내식당','점심메뉴','엑셀','이메일','복사기','프린터','팩스','전화받기','거래처','계약서','승진','이직','사직서','퇴직금','정년퇴직','워크숍','체육대회','송별회','사내연애','낙하산','꼰대','월요병','칼퇴','눈치보기','업무인수인계','알바','주휴수당','4대보험','연말정산','회의실','책상정리'],
+  '학교생활': ['교실','칠판','분필','교과서','공책','필통','사물함','급식','운동장','체육관','강당','교무실','보건실','과학실','음악실','미술실','도서실','매점','교복','명찰','출석부','시간표','쉬는시간','점심시간','조회','종례','수업종','시험','중간고사','기말고사','수행평가','숙제','방학','개학식','졸업식','입학식','운동회','소풍','수학여행','반장','담임선생님','전학생','짝꿍','지각','조퇴','상장','성적표','학생회','동아리','축제','학부모상담','칠판지우개','교탁','학급문고','게시판','청소시간','주번','부반장','교장선생님','체육선생님','보건선생님','영어단어시험','쪽지시험','수능','모의고사','오답노트','컨닝','벌점','반성문','생활기록부','가정통신문','알림장','급식실','체육복','실내화','책가방','학교종','방송부','도서부','장기자랑','체육대회','이어달리기','졸업앨범','졸업사진','교생선생님','선도부','야간자율학습','자리바꾸기','단체사진','개근상','방학숙제','일기','독후감'],
+  '군대': ['훈련소','입영통지서','신체검사','까까머리','이등병','일병','상병','병장','말년병장','부사관','중대장','대대장','조교','선임','후임','동기','군복','군화','전투모','방탄헬멧','군번줄','소총','수류탄','탱크','완전군장','행군','유격훈련','화생방','사격훈련','혹한기훈련','각개전투','불침번','경계근무','초소','점호','관물대','내무반','생활관','취사병','짬밥','건빵','군대리아','PX','냉동만두','전투식량','위문편지','면회','외박','휴가','포상휴가','전역','전역모','예비군','민방위','군가','경례','삽질','제설작업','족구','군대스리가','깔깔이','위장크림','낙하산','특전사','해병대','해군','공군','카투사','공익근무요원'],
+  '연애·결혼': ['첫사랑','짝사랑','소개팅','미팅','썸','고백','밀당','데이트','커플링','커플티','기념일','백일','손잡기','포옹','첫키스','질투','권태기','이별','환승이별','재회','전남친','전여친','장거리연애','연상연하','삼각관계','양다리','모태솔로','이상형','프러포즈','상견례','결혼식','청첩장','축의금','부케','주례','축가','신혼여행','신혼집','혼수','웨딩드레스','턱시도','결혼반지','웨딩사진','집들이','시어머니','장모님','부부싸움','러브레터','꽃다발','영상통화','잠수이별','금사빠','어장관리','헌팅','소꿉친구','결혼정보회사'],
+  '육아·어린시절': ['기저귀','분유','젖병','공갈젖꼭지','이유식','유모차','카시트','아기띠','턱받이','딸랑이','모빌','보행기','걸음마','옹알이','태동','태몽','출산','산후조리원','돌잡이','배냇저고리','포대기','자장가','낮잠','떼쓰기','편식','숨바꼭질','인형놀이','블록쌓기','장난감자동차','변신로봇','미끄럼틀','그네','시소','정글짐','모래놀이','비눗방울','풍선','크레파스','색종이','찰흙','스티커','그림책','유치원','어린이집','유치원버스','재롱잔치','생일파티','산타할아버지','이빨요정','받아쓰기','구구단','한글공부','학습지','용돈','돼지저금통','심부름','사춘기','이불에 지도 그리기','엄마아빠놀이','병원놀이'],
+  '감정·성격': ['기쁨','슬픔','분노','사랑','미움','질투','부러움','외로움','그리움','설렘','두려움','불안','긴장','부끄러움','창피함','당황','놀람','짜증','답답함','억울함','후회','미안함','고마움','감동','행복','만족','뿌듯함','자신감','자존심','열등감','우울함','지루함','피곤함','귀찮음','호기심','기대감','실망','배신감','허무함','안도감','통쾌함','죄책감','다혈질','소심함','내성적','외향적','완벽주의','낙천적','까칠함','고집','허세','욕심','오지랖','애교','눈치','카리스마','끈기','게으름','변덕','의심'],
+  '행동·동작': ['걷기','달리기','뛰어오르기','기어가기','눕기','잠자기','하품하기','기지개켜기','재채기','딸꾹질','코골기','잠꼬대','방귀뀌기','트림하기','웃기','울기','윙크하기','째려보기','속삭이기','소리지르기','휘파람불기','박수치기','손흔들기','악수하기','절하기','인사하기','하이파이브','포옹하기','업어주기','간지럽히기','꼬집기','긁기','세수하기','양치하기','머리감기','샤워하기','면도하기','화장하기','옷갈아입기','신발끈묶기','밥먹기','물마시기','설거지','청소하기','빨래하기','요리하기','운전하기','전화하기','문자보내기','사진찍기','글쓰기','책읽기','줄서기','계단오르기','무단횡단','새치기','넘어지기','숨참기','눈감기','물구나무서기','팔굽혀펴기','윗몸일으키기','다리떨기','손톱깨물기'],
+  '명절·기념일': ['설날','추석','크리스마스','생일','어린이날','어버이날','스승의날','발렌타인데이','화이트데이','빼빼로데이','핼러윈','새해','결혼기념일','돌잔치','환갑','졸업식','입학식','성년의날','한글날','광복절','삼일절','현충일','개천절','석가탄신일','제야의종','세배','세뱃돈','송편','떡국','차례','성묘','윷놀이','연날리기','트리','산타클로스','선물','케이크','촛불','폭죽','불꽃놀이','카네이션','초콜릿','사탕','호박등','코스튬','송년회','신년회','집들이','백일','웨딩'],
+  '영화': ['기생충','명량','극한직업','신과함께','국제시장','베테랑','괴물','도둑들','7번방의 선물','암살','광해','왕의 남자','택시운전사','태극기 휘날리며','부산행','해운대','변호인','실미도','서울의 봄','범죄도시','파묘','올드보이','살인의 추억','타짜','신세계','아저씨','써니','수상한 그녀','건축학개론','엽기적인 그녀','쉬리','친구','웰컴 투 동막골','과속스캔들','곡성','타이타닉','아바타','어벤져스','아이언맨','스파이더맨','배트맨','슈퍼맨','겨울왕국','라이온킹','토이 스토리','인사이드 아웃','해리 포터','반지의 제왕','스타워즈','쥬라기 공원','인터스텔라','인셉션','매트릭스','터미네이터','미션 임파서블','탑건','나 홀로 집에','라라랜드','알라딘','조커','쇼생크 탈출','포레스트 검프','트루먼 쇼','죠스'],
+  '드라마·예능': ['오징어게임','도깨비','별에서 온 그대','태양의 후예','사랑의 불시착','이태원 클라쓰','더 글로리','스카이캐슬','펜트하우스','부부의 세계','응답하라1988','미생','시그널','비밀의 숲','킹덤','지옥','대장금','겨울연가','꽃보다 남자','시크릿 가든','파리의 연인','내 이름은 김삼순','커피프린스 1호점','해를 품은 달','미스터 션샤인','호텔 델루나','나의 아저씨','동백꽃 필 무렵','슬기로운 의사생활','이상한 변호사 우영우','재벌집 막내아들','눈물의 여왕','선재 업고 튀어','폭싹 속았수다','무빙','스위트홈','지금 우리 학교는','야인시대','허준','주몽','선덕여왕','전원일기','무한도전','런닝맨','1박2일','삼시세끼','신서유기','나 혼자 산다','미운 우리 새끼','아는 형님','유 퀴즈 온 더 블럭','복면가왕','슈퍼스타K','쇼미더머니','미스터트롯','나는 솔로','환승연애','솔로지옥','흑백요리사','전국노래자랑','개그콘서트','진품명품'],
+  '애니·캐릭터': ['뽀로로','크롱','피카츄','도라에몽','짱구','흰둥이','코난','루피','나루토','손오공','베지터','세일러문','아기공룡 둘리','고길동','머털도사','검정고무신','달려라 하니','영심이','타요','핑크퐁','아기상어','로보카폴리','번개맨','방귀대장 뿡뿡이','펭수','카카오프렌즈 라이언','춘식이','헬로키티','시나모롤','쿠로미','마이멜로디','포차코','미키마우스','미니마우스','도널드덕','곰돌이 푸','엘사','올라프','심바','니모','우디','버즈','슈렉','미니언즈','쿵푸팬더','스누피','톰과 제리','스폰지밥','뚱이','징징이','무민','호빵맨','토토로','가오나시','포뇨','마리오','소닉','커비','탄지로','고죠 사토루','치이카와','잔망루피','건담','토마스 기차'],
+  '게임': ['리그 오브 레전드','배틀그라운드','오버워치','스타크래프트','메이플스토리','던전앤파이터','카트라이더','서든어택','피파온라인','로스트아크','리니지','바람의나라','크레이지아케이드','마비노기','디아블로','월드 오브 워크래프트','하스스톤','발로란트','포트나이트','마인크래프트','로블록스','어몽어스','브롤스타즈','클래시로얄','쿠키런','애니팡','캔디크러쉬 사가','포켓몬고','슈퍼마리오','젤다의 전설','동물의 숲','모여라 별의 커비','테트리스','팩맨','지뢰찾기','갤러그','버블보블','철권','스트리트파이터','킹 오브 파이터즈','펌프잇업','태고의 달인','GTA','심즈','문명','폴가이즈','스타듀밸리','닌텐도 스위치','플레이스테이션','수박게임','프리셀','심시티','앵그리버드','원신','승리의 여신 니케','테일즈런너','위닝일레븐'],
+  '인터넷·방송': ['유튜브','브이로그','먹방','쿡방','ASMR','라이브방송','캠방','노래방송','게임방송','합방','구독','좋아요','알림설정','댓글','악플','대댓글','조회수','썸네일','편집자','매니저','시청자','닉네임','채팅창','도배','강퇴','후원','별풍선','광고','협찬','뒷광고','쇼츠','릴스','챌린지','밈','짤','이모티콘','해시태그','팔로워','맞팔','언팔','인플루언서','실시간검색어','커뮤니티','단톡방','읽씹','프로필사진','셀카','필터','와이파이','비밀번호','로그인','아이디','해킹','버퍼링','렉','마이크음소거','웹캠','조명','방제','룰렛','리액션','뇌절','스포일러','인공지능','챗봇','메타버스'],
+  '음악·악기': ['피아노','기타','바이올린','첼로','드럼','플루트','트럼펫','색소폰','하모니카','우쿨렐레','하프','실로폰','탬버린','캐스터네츠','트라이앵글','리코더','클라리넷','오보에','호른','튜바','콘트라베이스','베이스기타','전자기타','신디사이저','가야금','거문고','해금','장구','꽹과리','북','단소','대금','아코디언','오카리나','마림바','오르간','칼림바','심벌즈','징','비올라','트롬본','하프시코드','백파이프','메트로놈','마이크','앰프','턴테이블','지휘봉','악보','보면대','노래','합창','오케스트라','밴드','랩','힙합','발라드','트로트','재즈','클래식','록','국악','판소리','사물놀이','동요','자장가','캐럴','애국가','뮤지컬','오페라','콘서트','버스킹','노래방','작사가','래퍼','아이돌','DJ','악보집','이어폰','LP판','뮤직비디오','앙코르','떼창'],
+  '취미·놀이': ['독서','영화감상','게임','낚시','등산','캠핑','요리','베이킹','그림그리기','사진찍기','뜨개질','십자수','퍼즐','레고','보드게임','체스','바둑','장기','화투','윷놀이','제기차기','공기놀이','숨바꼭질','술래잡기','가위바위보','끝말잇기','노래방','춤','악기연주','여행','드라이브','쇼핑','맛집탐방','원예','반려식물','수집','다꾸','캘리그라피','명상','러닝','자전거타기','볼링','당구','방탈출','마술','종이접기','연날리기','비눗방울','모래성쌓기','눈싸움','썰매타기','팽이치기','스도쿠','십자말풀이','루빅스큐브','젠가','할리갈리','루미큐브','다트','오목','알까기','포커','딱지치기','구슬치기','고무줄놀이','말뚝박기','무궁화꽃이 피었습니다','땅따먹기','수건돌리기','꼬리잡기','줄다리기','보물찾기','물총놀이','소꿉놀이','인형뽑기','오락실','코스프레','프라모델','색칠공부','유튜브보기','별보기','차박','클라이밍','홈트레이닝','뮤지컬관람','전시회관람','야구장가기','콘서트가기','텃밭가꾸기','가죽공예','도자기만들기','비즈공예'],
+  '스포츠': ['축구','야구','농구','배구','탁구','테니스','배드민턴','골프','수영','마라톤','태권도','유도','복싱','레슬링','양궁','펜싱','스키','스노보드','피겨스케이팅','쇼트트랙','볼링','당구','사이클','서핑','클라이밍','요가','씨름','핸드볼','럭비','아이스하키','승마','역도','체조','컬링','e스포츠','미식축구','크리켓','스쿼시','족구','피구','줄넘기','단거리달리기','높이뛰기','멀리뛰기','장대높이뛰기','허들','창던지기','원반던지기','투포환','사격','카누','조정','요트','수상스키','다이빙','싱크로나이즈드 스위밍','수구','스피드스케이팅','봅슬레이','스켈레톤','루지','바이애슬론','스키점프','철인3종','근대5종','주짓수','킥복싱','무에타이','검도','합기도','우슈','필라테스','크로스핏','스케이트보드','인라인스케이트','패러글라이딩','번지점프','스카이다이빙','낚시','등산','게이트볼','세팍타크로','비치발리볼','풋살','하키'],
+  '전래·세계동화': ['흥부와 놀부','콩쥐팥쥐','심청전','춘향전','홍길동전','토끼와 자라','해와 달이 된 오누이','선녀와 나무꾼','금도끼 은도끼','혹부리 영감','도깨비 방망이','단군 신화','견우와 직녀','호랑이와 곶감','청개구리 이야기','의좋은 형제','우렁각시','바보 온달','장화홍련','신데렐라','백설공주','잠자는 숲속의 공주','인어공주','미녀와 야수','라푼젤','빨간 모자','헨젤과 그레텔','아기 돼지 삼 형제','늑대와 일곱 마리 아기 염소','브레멘 음악대','미운 오리 새끼','성냥팔이 소녀','엄지 공주','벌거벗은 임금님','눈의 여왕','피노키오','피터팬','이상한 나라의 앨리스','오즈의 마법사','알라딘과 요술 램프','알리바바와 40인의 도둑','신밧드의 모험','개미와 베짱이','토끼와 거북이','양치기 소년','여우와 두루미','황금알을 낳는 거위','잭과 콩나무','장화 신은 고양이','어린왕자','걸리버 여행기','로빈슨 크루소','행복한 왕자','파랑새','톰 소여의 모험','보물섬','플란다스의 개'],
+  '위인·역사인물': ['세종대왕','이순신','광개토대왕','을지문덕','강감찬','김유신','연개소문','장보고','왕건','이성계','정도전','정약용','이황','이이','신사임당','허준','장영실','김홍도','신윤복','홍길동','임꺽정','황진이','논개','선덕여왕','의자왕','연산군','광해군','사도세자','정조','흥선대원군','명성황후','전봉준','안중근','유관순','윤봉길','김구','안창호','주시경','방정환','단군','콜럼버스','나폴레옹','칭기즈칸','알렉산더','클레오파트라','진시황','공자','소크라테스','아리스토텔레스','뉴턴','갈릴레이','아인슈타인','에디슨','노벨','퀴리부인','나이팅게일','슈바이처','링컨','간디','잔다르크','셰익스피어','베토벤','모차르트','레오나르도 다빈치','고흐','피카소','라이트형제','헬렌켈러'],
+  '판타지·신화': ['용','유니콘','불사조','페가수스','인어','요정','마법사','마녀','마법지팡이','빗자루','수정구슬','마법의 물약','투명망토','순간이동','타임머신','드래곤볼','엘프','드워프','오크','트롤','고블린','거인','난쟁이','기사','공주','왕자','마왕','용사','전설의검','보물상자','던전','성','소환수','좀비','뱀파이어','늑대인간','프랑켄슈타인','미라','천사','악마','저승사자','염라대왕','산신령','도깨비','구미호','해태','봉황','삼족오','용왕','제우스','포세이돈','하데스','아테나','헤라클레스','메두사','큐피드','켄타우로스','미노타우로스','트로이목마','판도라의 상자','아틀란티스','토르','로키'],
+  '공포·귀신': ['처녀귀신','달걀귀신','몽달귀신','물귀신','빨간마스크','강시','좀비','드라큘라','사신','저승사자','악령','유령','폴터가이스트','저주인형','부적','무당','굿','퇴마사','엑소시스트','분신사바','위자보드','흉가','폐병원','폐교','공동묘지','관','해골','무덤','장례식','화장실귀신','엘리베이터귀신','홍콩 할매귀신','장산범','자유로귀신','가위눌림','악몽','몽유병','유체이탈','심령사진','미스터리서클','외계인','UFO','버뮤다 삼각지대','네스호괴물','빅풋','예언','타로카드','점집','사주팔자','귀신의집','공포영화','비명','거미줄','박쥐','까마귀','검은고양이','13일의 금요일','숫자4','빨간 글씨로 이름 쓰기'],
+  '범죄·추리': ['형사','탐정','용의자','범인','목격자','피해자','공범','알리바이','지문','발자국','DNA','혈흔','증거','단서','CCTV','블랙박스','몽타주','현상수배','수갑','경찰차','사이렌','잠복근무','추격전','취조실','거짓말탐지기','진술서','자백','묵비권','체포영장','압수수색','재판','판사','검사','변호사','배심원','판결','무죄','감옥','죄수복','탈옥','전과','소매치기','도둑','강도','사기꾼','보이스피싱','위조지폐','밀수','해커','스파이','암호','다잉메시지','밀실','완전범죄','반전','추리소설','셜록홈즈','괴도','금고털이','인질','몸값','현장검증','프로파일러'],
+  '사자성어': ['일석이조','작심삼일','유비무환','새옹지마','다다익선','과유불급','고진감래','권선징악','동문서답','우이독경','마이동풍','대기만성','청출어람','막상막하','용호상박','백전백승','사면초가','진퇴양난','오리무중','설상가상','금상첨화','전화위복','동고동락','죽마고우','이심전심','역지사지','결초보은','배은망덕','토사구팽','조삼모사','자업자득','인과응보','자포자기','자화자찬','유유상종','천생연분','견원지간','십시일반','어부지리','적반하장','주객전도','일취월장','괄목상대','파죽지세','기고만장','안하무인','감언이설','호시탐탐','구사일생','풍전등화','살신성인','와신상담','칠전팔기','각양각색','군계일학','타산지석','외유내강','온고지신','일편단심','어불성설','횡설수설','비몽사몽','속전속결','만장일치','무용지물'],
+  '속담·관용구': ['가는 말이 고와야 오는 말이 곱다','낮말은 새가 듣고 밤말은 쥐가 듣는다','발 없는 말이 천 리 간다','호랑이도 제 말 하면 온다','소 잃고 외양간 고친다','원숭이도 나무에서 떨어진다','티끌 모아 태산','누워서 침 뱉기','누워서 떡 먹기','식은 죽 먹기','땅 짚고 헤엄치기','수박 겉 핥기','꿩 먹고 알 먹기','도랑 치고 가재 잡기','고래 싸움에 새우 등 터진다','등잔 밑이 어둡다','바늘 도둑이 소도둑 된다','백지장도 맞들면 낫다','벼룩의 간을 빼먹는다','빈 수레가 요란하다','사공이 많으면 배가 산으로 간다','세 살 버릇 여든까지 간다','쇠귀에 경 읽기','아니 땐 굴뚝에 연기 나랴','열 번 찍어 안 넘어가는 나무 없다','우물 안 개구리','윗물이 맑아야 아랫물이 맑다','작은 고추가 맵다','쥐구멍에도 볕 들 날 있다','천릿길도 한 걸음부터','콩 심은 데 콩 나고 팥 심은 데 팥 난다','하늘의 별 따기','그림의 떡','개천에서 용 난다','김칫국부터 마신다','꿀 먹은 벙어리','남의 떡이 커 보인다','눈코 뜰 새 없다','닭 쫓던 개 지붕 쳐다본다','돌다리도 두들겨 보고 건너라','떡 줄 사람은 생각도 않는데','믿는 도끼에 발등 찍힌다','밑 빠진 독에 물 붓기','병 주고 약 준다','뛰는 놈 위에 나는 놈 있다','서당 개 삼 년이면 풍월을 읊는다','시작이 반이다','오르지 못할 나무는 쳐다보지도 마라','울며 겨자 먹기','종로에서 뺨 맞고 한강에서 눈 흘긴다','손이 크다','발이 넓다','귀가 얇다','입이 무겁다','간이 크다','국수를 먹다','미역국을 먹다','바람 맞다','비행기 태우다','시치미 떼다']
+};
+// 진행자 주제 선택 목록에서 묶어 보여 주는 분류
+const CAT_GROUPS = {
+  '먹거리': ['음식','세계음식','술안주·야식','과자·간식','음료·디저트','과일·채소'],
+  '생물·자연': ['동물','바다생물','꽃·나무','신체','자연·날씨','우주·과학'],
+  '장소·여행': ['장소','나라','세계 도시','세계 명소','국내 도시·지역','국내 여행지','탈것','캠핑·여행용품'],
+  '생활': ['물건','주방용품','집·인테리어','옷·패션','화장품·뷰티','쇼핑·돈','앱·브랜드','병원·건강','색깔·모양'],
+  '사람·일상': ['직업','직장생활','학교생활','군대','연애·결혼','육아·어린시절','감정·성격','행동·동작','명절·기념일'],
+  '문화·취미': ['영화','드라마·예능','애니·캐릭터','게임','인터넷·방송','음악·악기','취미·놀이','스포츠'],
+  '이야기·상식': ['전래·세계동화','위인·역사인물','판타지·신화','공포·귀신','범죄·추리','사자성어','속담·관용구']
+};
+const CATS = Object.keys(WORDS);
+
+/* ---------------- 공통 유틸 ---------------- */
+const app = document.getElementById('app');
+const $ = s => document.querySelector(s);
+const byId = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+function shuffle(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function genCode(){ const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 5; i++) s += A[Math.floor(Math.random() * A.length)]; return s; }
+const norm = s => String(s || '').toLowerCase().replace(/[\s\-_.·,!?~'"]/g, '');
+const store = {
+  get(k){ try { return sessionStorage.getItem(k); } catch(e){ return null; } },
+  set(k, v){ try { sessionStorage.setItem(k, v); } catch(e){} },
+  del(k){ try { sessionStorage.removeItem(k); } catch(e){} }
+};
+function fmtTime(ms){ const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+function joinUrl(code){ const u = new URL(location.href); u.search = ''; u.hash = ''; u.searchParams.set('room', code); return u.toString(); }
+function on(id, fn, ev){ const el = byId(id); if (el) el[ev || 'onclick'] = fn; }
+let toastTimer = null;
+function toast(msg){
+  let t = $('.toast'); if (!t){ t = document.createElement('div'); t.className = 'toast'; document.body.appendChild(t); }
+  t.textContent = msg; t.classList.remove('hidden'); clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
+}
+function makeQR(el, text){
+  if (!el) return;
+  if (typeof qrcode === 'undefined'){ el.innerHTML = '<div style="color:#333;font-size:12px;padding:10px">QR을 불러오지 못했어요.<br>링크를 공유해 주세요.</div>'; return; }
+  const q = qrcode(0, 'M'); q.addData(text); q.make();
+  el.innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+}
+function copyText(text){
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => toast('링크를 복사했어요'), () => prompt('아래 링크를 복사하세요', text));
+  else prompt('아래 링크를 복사하세요', text);
+}
+function peerReady(){
+  if (typeof Peer === 'undefined'){ alert('연결 라이브러리(PeerJS)를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.'); return false; }
+  return true;
+}
+const nmFrom = (list, id) => { const p = list.find(x => x.id === id); return p ? p.name : '(나간 사람)'; };
+function orderHtml(order, idx, list){
+  return order.map((id, i) => `<li class="${i === idx ? 'cur' : i < idx ? 'done' : ''}">${esc(nmFrom(list, id))}</li>`).join('');
+}
+function tallyHtml(tally, detail, list, hl){
+  if (!tally) return '';
+  const rows = tally.filter(t => t.count > 0);
+  const max = Math.max(1, ...tally.map(t => t.count));
+  const body = rows.length ? rows.map(t => `<div class="trow ${t.id === hl ? 'hl' : ''}"><span class="tname">${esc(nmFrom(list, t.id))}</span><span class="tbar"><i style="width:${Math.round(t.count / max * 100)}%"></i></span><span class="tcnt">${t.count}</span></div>`).join('')
+    : '<div class="muted small center">아무도 투표하지 않았어요</div>';
+  const det = detail && detail.length ? `<details class="vdetail"><summary>누가 누구를 찍었나 보기</summary><ul>${detail.map(v => `<li>${esc(nmFrom(list, v.voter))} → ${esc(nmFrom(list, v.target))}</li>`).join('')}</ul></details>` : '';
+  return `<div class="card"><h3>지목 결과</h3><div class="tally">${body}</div>${det}</div>`;
+}
+function revealHtml(liarId, detail, list, roundIds, meId){
+  detail = detail || [];
+  const right = detail.filter(v => v.voter !== liarId && v.target === liarId);
+  const wrong = detail.filter(v => v.voter !== liarId && v.target !== liarId);
+  const voted = new Set(detail.map(v => v.voter));
+  const none = roundIds.filter(id => id !== liarId && !voted.has(id));
+  const chip = (id, extra) => `<span class="rname ${id === meId ? 'me' : ''}">${esc(nmFrom(list, id))}${extra || ''}</span>`;
+  let mine = '';
+  if (meId && meId !== liarId && roundIds.includes(meId)){
+    if (right.some(v => v.voter === meId)) mine = '<div class="mine ok">✔ 당신은 라이어를 정확히 지목했어요</div>';
+    else if (wrong.some(v => v.voter === meId)) mine = '<div class="mine bad">✘ 당신의 지목은 빗나갔어요</div>';
+    else mine = '<div class="mine">당신은 투표하지 않았어요</div>';
+  }
+  return `<div class="card center reveal-panel">
+    <div class="label">라이어의 정체</div>
+    <div class="liar-name">${esc(nmFrom(list, liarId))}</div>
+    ${mine}
+    <div class="reveal-cols">
+      <div class="rcol ok"><div class="rcol-h">✔ 정답 지목 <b>${right.length}</b>명</div><div class="rnames">${right.length ? right.map(v => chip(v.voter)).join('') : '<span class="muted small">없음</span>'}</div></div>
+      <div class="rcol bad"><div class="rcol-h">✘ 오답 지목 <b>${wrong.length}</b>명</div><div class="rnames">${wrong.length ? wrong.map(v => chip(v.voter, `<small> → ${esc(nmFrom(list, v.target))}</small>`)).join('') : '<span class="muted small">없음</span>'}</div></div>
+    </div>
+    ${none.length ? `<div class="muted small" style="margin-top:10px">미투표: ${none.map(id => esc(nmFrom(list, id))).join(', ')}</div>` : ''}
+  </div>`;
+}
+function resultHtml(r, list){
+  const liarWin = r.result.winner === 'liar';
+  const ents = Object.entries(r.result.delta || {}).sort((a, b) => b[1] - a[1]);
+  const ptsHtml = ents.length
+    ? `<div class="label" style="margin-top:16px">이번 라운드 획득 점수</div><div class="pts-list">${ents.map(([id, n]) => `<span class="rname">${esc(nmFrom(list, id))} <b style="color:var(--hl)">+${n}</b></span>`).join('')}</div>`
+    : '<div class="muted small" style="margin-top:12px">이번 라운드 점수 변동 없음</div>';
+  return `<div class="card center result ${liarWin ? 'liar' : 'citizen'}">
+    <div class="stamp ${liarWin ? 'red' : 'green'}">${liarWin ? '미 제' : '검 거'}</div>
+    <div class="result-title">${liarWin ? '라이어가 빠져나갔다' : '사건 해결 — 시민 승리'}</div>
+    <div class="muted">${esc(r.result.reason)}</div>
+    <div class="reveal-grid">
+      <div><div class="label">라이어</div><div class="big">${esc(nmFrom(list, r.liarId))}</div></div>
+      <div><div class="label">제시어</div><div class="big">${esc(r.word)}</div></div>
+      ${r.liarWord ? `<div><div class="label">라이어가 받은 단어</div><div class="big">${esc(r.liarWord)}</div></div>` : ''}
+      ${r.guess ? `<div><div class="label">라이어의 추측</div><div class="big">${esc(r.guess)}</div></div>` : ''}
+    </div>
+    ${ptsHtml}
+  </div>`;
+}
+
+/* ---------------- 첫 화면 ---------------- */
+function renderHome(prefillCode, errMsg){
+  app.innerHTML = `
+  <div class="home main">
+    <div>
+    <a class="back-home" href="./">← 게임 목록</a>
+    <div class="logo"><svg viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12h44a4 4 0 0 1 4 4v24a4 4 0 0 1-4 4H30L18 54V44h-8a4 4 0 0 1-4-4V16a4 4 0 0 1 4-4z" stroke="#f5c518" stroke-width="3.5"/><path d="M13 29h8l3-7 5 15 4-20 4 18 3-6h11" stroke="#ff5a3c" stroke-width="3"/></svg></div>
+    <h1>라이어 게임</h1>
+    <div class="kicker">한 명만 제시어를 모른다. 거짓말쟁이를 찾아라</div>
+    <svg class="polygraph" viewBox="0 0 400 46" preserveAspectRatio="none" aria-hidden="true"><path class="base" d="M0 23H400"/><path d="M0 23c10-3 20 3 30 0s20-3 30 0 20 3 30 0 20-3 30 0 20 3 30 0 10 0 18 0"/><path class="spike" d="M168 23l7-15 8 32 8-38 8 42 8-30 7 16 6-7"/><path d="M226 23c10 3 20-3 30 0s20 3 30 0 20-3 30 0 20 3 30 0 20-3 30 0 14 0 14 0"/></svg>
+    <p class="muted">진행자 1명 + 참가자 최대 ${MAX_PLAYERS}명 · 각자 휴대폰으로 참여</p>
+    </div>
+    <div>
+    <div class="card">
+      <h3>참가하기</h3>
+      <label class="field"><span>방 코드</span><input id="j-code" maxlength="5" autocomplete="off" autocapitalize="characters" placeholder="예: K7M2Q" value="${esc(prefillCode || '')}"></label>
+      <label class="field"><span>닉네임</span><input id="j-name" maxlength="10" autocomplete="off" placeholder="최대 10자" value="${esc(store.get('liar_name') || '')}"></label>
+      <button class="btn-primary wide" id="j-go">입장하기</button>
+      <div class="error" id="j-err">${esc(errMsg || '')}</div>
+    </div>
+    <div class="divider"><span>또는</span></div>
+    ${!prefillCode && savedRoom() ? `<button class="btn-primary wide" id="h-resume" style="margin-bottom:8px">이전 방 이어하기 (${esc(savedRoom().H.code)} · ${savedRoom().H.players.length}명)</button>` : ''}
+    <button class="wide" id="h-create">진행자로 방 만들기</button>
+    </div>
+  </div>`;
+  const go = () => {
+    const code = byId('j-code').value.trim().toUpperCase();
+    const name = byId('j-name').value.trim();
+    if (!/^[A-Z0-9]{5}$/.test(code)) return byId('j-err').textContent = '방 코드 5자리를 입력하세요.';
+    if (!name) return byId('j-err').textContent = '닉네임을 입력하세요.';
+    if (!peerReady()) return;
+    playerJoin(code, name.slice(0, 10));
+  };
+  on('j-go', go);
+  byId('j-name').onkeydown = e => { if (e.key === 'Enter') go(); };
+  on('h-resume', () => { const s = savedRoom(); if (s && peerReady()) startHost(s); });
+  on('h-create', () => { if (peerReady()) startHost(); });
+  if (prefillCode) byId('j-name').focus();
+}
+function renderConnecting(msg){
+  app.innerHTML = `<div class="home"><div class="logo">📡</div><div class="card center"><div>${esc(msg)}</div><div class="muted small" style="margin-top:6px">잠시만 기다려 주세요</div></div></div>`;
+}
+
+/* ============================================================
+   진행자 (호스트)
+   ============================================================ */
+const H = {
+  peer: null, code: null, players: [], nextId: 1, built: false, mainKey: '',
+  settings: { cat: '__random', custom: '', customName: '직접 입력', mode: 'normal', time: 120, nudge: 20 },
+  chat: [], chatSeq: 0, chatOn: true,
+  phase: 'lobby', round: 0, category: '', word: '', liarWord: null, liarId: null, roundMode: 'normal', roundTime: 120,
+  roundIds: [], order: [], speakIdx: 0, timerEnd: null,
+  votes: {}, voteSeq: 0, candidates: [], tally: null, voteDetail: null, tie: null, accused: null, guess: null, result: null,
+  used: {}
+};
+const hn = id => nmFrom(H.players, id);
+
+function startHost(saved, tries){
+  renderConnecting(saved ? '이전 방을 다시 여는 중...' : '방을 만드는 중...');
+  const code = saved ? saved.H.code : genCode();
+  const peer = new Peer(PREFIX + code);
+  H.peer = peer;
+  peer.on('open', () => {
+    if (H.code) return;   // 신호 서버에 다시 붙은 경우
+    if (saved) restoreRoom(saved);
+    H.code = code;
+    buildHostSkeleton();
+    renderHost(); keepAwake();
+    if (saved) toast('방을 이어서 열었어요. 참가자는 자동으로 다시 들어와요');
+    window.onbeforeunload = e => { e.preventDefault(); e.returnValue = ''; return ''; };
+  });
+  peer.on('connection', conn => {
+    conn.on('data', d => onHostData(conn, d));
+    conn.on('close', () => onHostClose(conn));
+    conn.on('error', () => onHostClose(conn));
+  });
+  peer.on('disconnected', () => {
+    // 신호 서버와의 연결만 끊긴 것(이미 들어온 참가자 연결은 유지됨). 새 참가자를 받으려면 재연결.
+    setTimeout(() => { try { if (!peer.destroyed && peer.disconnected) peer.reconnect(); } catch(e){} }, 1500);
+  });
+  peer.on('error', err => {
+    if (!H.code){
+      if (err.type === 'unavailable-id' && saved && (tries || 0) < 20){ peer.destroy(); setTimeout(() => startHost(saved, (tries || 0) + 1), 3000); return; }   // 서버가 이전 연결을 정리할 때까지 기다림
+      if (err.type === 'unavailable-id' && !saved){ peer.destroy(); startHost(); return; }
+      peer.destroy();
+      renderHome('', '방을 만들 수 없어요 (' + err.type + '). 네트워크를 확인하고 다시 시도하세요.');
+      return;
+    }
+    if (err.type === 'peer-unavailable') return;
+    toast('네트워크 알림: ' + err.type);
+  });
+}
+
+function restoreRoom(s){
+  Object.assign(H, s.H);
+  H.players = H.players.filter(p => !p.left);
+  H.players.forEach(p => { p.conn = null; p.online = false; });
+  if (H.phase === 'speaking') H.speakAt = Date.now();
+}
+function hsend(p, msg){ if (p.conn && p.conn.open){ try { p.conn.send(msg); } catch(e){} } }
+
+function publicState(){
+  const ph = H.phase;
+  const reveal = ph === 'tie' || ph === 'guess' || ph === 'end';
+  const caught = ph === 'guess' || ph === 'end';
+  return {
+    t: 'state', chatOn: H.chatOn, phoneSfx: SND.S.phone, phase: ph, round: H.round, category: ph === 'lobby' ? null : H.category, mode: H.roundMode,
+    players: H.players.map(p => ({ id: p.id, name: p.name, score: p.score, online: p.online, inRound: H.roundIds.includes(p.id), voted: ph === 'vote' && !!H.votes[p.id] })),
+    order: H.order, speakIdx: H.speakIdx, nudged: ph === 'speaking' ? H.nudged || 0 : 0,
+    timerLeft: H.timerEnd ? Math.max(0, H.timerEnd - Date.now()) : null,
+    voteSeq: H.voteSeq, candidates: H.candidates,
+    tally: reveal ? H.tally : null, voteDetail: reveal ? H.voteDetail : null, tie: ph === 'tie' ? H.tie : null,
+    liarId: caught ? H.liarId : null, accused: caught ? H.accused : null, guess: caught ? H.guess : null,
+    word: ph === 'end' ? H.word : null, liarWord: ph === 'end' ? H.liarWord : null, result: ph === 'end' ? H.result : null
+  };
+}
+function broadcast(){ const st = publicState(); H.players.forEach(p => hsend(p, st)); renderHost(); }
+
+function onHostData(conn, d){
+  if (!d || typeof d !== 'object') return;
+  if (d.t === 'join') return hostJoin(conn, d);
+  const p = H.players.find(x => x.conn === conn); if (!p) return;
+  p.seen = Date.now();
+  if (d.t === 'leave') return hostLeave(p);
+  if (!p.online){ p.online = true; broadcast(); }
+  if (d.t === 'ping'){ p.hb = true; hsend(p, { t: 'hb' }); return; }
+  if (d.t === 'vote'){
+    if (H.phase !== 'vote' || !H.roundIds.includes(p.id)) return;
+    if (!H.candidates.includes(d.target) || d.target === p.id) return;
+    H.votes[p.id] = d.target; broadcast();
+  } else if (d.t === 'guess'){
+    if (H.phase !== 'guess' || p.id !== H.liarId || H.guess) return;
+    const g = String(d.text || '').trim().slice(0, 30); if (!g) return;
+    H.guess = g; broadcast();
+  } else if (d.t === 'chat'){
+    if (!H.chatOn) return;
+    const text = String(d.text || '').replace(/\s+/g, ' ').trim().slice(0, 100); if (!text) return;
+    const now = Date.now(); if (p.lastChat && now - p.lastChat < 700) return;   // 도배 방지
+    p.lastChat = now;
+    hostChatPush(p.id, p.name, text);
+  }
+}
+/* ----- 채팅 ----- */
+function hostChatPush(from, name, text){
+  const m = { t: 'chat', n: ++H.chatSeq, from, name, text };
+  H.chat.push(m); if (H.chat.length > 100) H.chat.shift();
+  H.players.forEach(p => hsend(p, m));
+  renderHostChat();
+}
+function hostSetChat(onOff){
+  H.chatOn = onOff;
+  hostChatPush('sys', '', onOff ? '진행자가 채팅을 켰어요' : '진행자가 채팅을 껐어요');
+  broadcast();
+}
+function hostClearChat(){
+  if (!confirm('채팅 기록을 모두 지울까요? (참가자 화면에서도 지워져요)')) return;
+  H.chat = []; H.players.forEach(p => hsend(p, { t: 'chatclear' })); renderHostChat();
+}
+// 참가자 번호로 닉네임 색을 정함 (서로 멀리 떨어진 색이 차례로 나옴)
+const nameHue = id => Math.round((parseInt(String(id).slice(1), 10) || 0) * 137.5 % 360);
+function chatLineHtml(m, meId){
+  if (m.from === 'sys') return `<div class="cl sys">${esc(m.text)}</div>`;
+  if (m.from === 'host') return `<div class="cl host"><b>📢 진행자</b>${esc(m.text)}</div>`;
+  return `<div class="cl ${m.from === meId ? 'me' : ''}" style="--h:${nameHue(m.from)}"><b>${esc(m.name)}</b>${esc(m.text)}</div>`;
+}
+function fillChatLog(el, list, meId){
+  if (!el) return;
+  const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
+  el.innerHTML = list.length ? list.map(m => chatLineHtml(m, meId)).join('') : '<div class="cl sys">아직 메시지가 없어요</div>';
+  if (atBottom) el.scrollTop = el.scrollHeight;
+}
+function renderHostChat(){ fillChatLog(byId('h-chatlog'), H.chat, null); }
+function hostJoin(conn, d){
+  const name = String(d.name || '').trim().slice(0, 10);
+  const token = String(d.token || '').slice(0, 64);
+  const reject = reason => { try { conn.send({ t: 'reject', reason }); } catch(e){} setTimeout(() => { try { conn.close(); } catch(e){} }, 400); };
+  if (!name) return reject('닉네임을 입력하세요.');
+  let p = token ? H.players.find(x => x.token === token) : null;
+  const same = H.players.find(x => x.name.toLowerCase() === name.toLowerCase());
+  if (!p && same && !same.online){ p = same; p.token = token; }          // 연결이 끊긴 사람이 같은 닉네임으로 다시 들어옴
+  if (p){
+    if (same && same !== p) return reject('이미 사용 중인 닉네임이에요.');
+    if (p.conn && p.conn !== conn){ const old = p.conn; p.conn = null; try { old.close(); } catch(e){} }
+    if (H.phase === 'lobby') p.name = name;
+    p.conn = conn; p.online = true; p.left = false; p.seen = Date.now();
+  } else {
+    if (same) return reject('이미 사용 중인 닉네임이에요.');
+    if (H.players.length >= MAX_PLAYERS){ const idle = H.players.find(x => !x.online && !(H.phase !== 'lobby' && H.roundIds.includes(x.id))); if (idle) H.players = H.players.filter(x => x !== idle); }   // 나간 사람 자리를 비워 줌
+    if (H.players.length >= MAX_PLAYERS) return reject(`방이 가득 찼어요 (최대 ${MAX_PLAYERS}명).`);
+    p = { id: 'p' + (H.nextId++), name, token, conn, online: true, seen: Date.now(), score: 0, roleMsg: null };
+    H.players.push(p);
+  }
+  hsend(p, { t: 'welcome', id: p.id, name: p.name, code: H.code });
+  hsend(p, { t: 'chatlog', list: H.chat });
+  if (H.phase !== 'lobby' && H.roundIds.includes(p.id) && p.roleMsg) hsend(p, p.roleMsg);
+  broadcast();
+}
+function onHostClose(conn){
+  const p = H.players.find(x => x.conn === conn); if (!p) return;
+  p.conn = null; p.online = false; p.offAt = Date.now(); broadcast();
+}
+function hostKick(id){
+  const p = H.players.find(x => x.id === id); if (!p) return;
+  if (!confirm(`${p.name}님을 내보낼까요?`)) return;
+  hsend(p, { t: 'kicked' });
+  const c = p.conn; p.conn = null;
+  setTimeout(() => { try { c && c.close(); } catch(e){} }, 300);
+  H.players = H.players.filter(x => x !== p);
+  broadcast();
+}
+
+/* ----- 라운드 진행 ----- */
+// how: 'random'(랜덤 주제) | 'same'(방금 한 주제 그대로) | 없으면 설정한 주제
+function hostStartRound(how){
+  H.players = H.players.filter(p => !p.left);
+  const online = H.players.filter(p => p.online);
+  if (online.length < MIN_PLAYERS) return toast(`최소 ${MIN_PLAYERS}명이 필요해요 (현재 접속 ${online.length}명)`);
+  let cat = how === 'random' ? '__random' : how === 'same' && H.catKey ? H.catKey : H.settings.cat, list;
+  if (cat === '__custom'){
+    list = [...new Set(H.settings.custom.split(/[,\n]/).map(s => s.trim()).filter(Boolean))];
+    if (list.length < 2) return toast('직접 입력 단어를 2개 이상 넣어 주세요');
+    H.catKey = '__custom';
+    cat = H.settings.customName.trim() || '직접 입력';
+  } else {
+    if (cat === '__random') cat = pick(CATS);
+    list = WORDS[cat];
+    H.catKey = cat;
+  }
+  const key = cat + '|' + list.length;
+  H.used[key] = H.used[key] || [];
+  let pool = list.filter(w => !H.used[key].includes(w));
+  if (!pool.length){ H.used[key] = []; pool = list.slice(); }
+  const word = pick(pool); H.used[key].push(word);
+  const liarWord = H.settings.mode === 'fool' ? pick(list.filter(w => w !== word)) : null;
+  const ids = online.map(p => p.id);
+  const liarId = pick(ids);
+  Object.assign(H, {
+    round: H.round + 1, category: cat, word, liarWord, liarId, roundMode: H.settings.mode, roundTime: +H.settings.time,
+    roundIds: ids, order: shuffle(ids), speakIdx: 0, speakAt: Date.now(), nudged: 0, timerEnd: null, votes: {}, candidates: ids.slice(),
+    tally: null, voteDetail: null, tie: null, accused: null, guess: null, result: null, phase: 'speaking'
+  });
+  H.players.forEach(p => {
+    p.roleMsg = null;
+    if (ids.includes(p.id)){
+      // 일반 모드: 라이어는 word=null / 바보 모드: 라이어도 (다른) 단어를 받아서 본인이 라이어인지 모름
+      p.roleMsg = { t: 'role', round: H.round, category: cat, word: p.id === liarId ? liarWord : word };
+      hsend(p, p.roleMsg);
+    }
+  });
+  broadcast();
+}
+function hostNext(){ if (H.speakIdx < H.order.length - 1){ H.speakIdx++; H.speakAt = Date.now(); H.nudged = 0; broadcast(); } else hostDiscuss(); }
+function hostPrev(){ if (H.speakIdx > 0){ H.speakIdx--; H.speakAt = Date.now(); H.nudged = 0; broadcast(); } }
+function hostDiscuss(){ H.phase = 'discuss'; H.timerEnd = H.roundTime > 0 ? Date.now() + H.roundTime * 1000 : null; broadcast(); }
+function hostAddTime(){ H.timerEnd = Math.max(H.timerEnd || 0, Date.now()) + 30000; broadcast(); }
+function hostStartVote(cands){
+  H.phase = 'vote'; H.votes = {}; H.voteSeq++; H.timerEnd = null;
+  H.candidates = cands ? cands.slice() : H.roundIds.slice();
+  broadcast();
+}
+function hostCloseVote(){
+  const counts = {}; H.candidates.forEach(id => counts[id] = 0);
+  const detail = [];
+  Object.entries(H.votes).forEach(([v, t]) => { if (counts[t] !== undefined){ counts[t]++; detail.push({ voter: v, target: t }); } });
+  const tally = H.candidates.map(id => ({ id, count: counts[id] })).sort((a, b) => b.count - a.count);
+  H.tally = tally; H.voteDetail = detail;
+  const max = tally.length ? tally[0].count : 0;
+  const top = tally.filter(x => x.count === max).map(x => x.id);
+  if (top.length !== 1){ H.tie = top; H.phase = 'tie'; broadcast(); return; }
+  H.accused = top[0];
+  if (H.accused === H.liarId){ H.phase = 'guess'; H.guess = null; broadcast(); }
+  else hostFinish('liar', `${hn(H.accused)}님은 라이어가 아니었어요. 라이어 검거 실패!`, 'escape');
+}
+// how: 'escape'(검거 실패·동점) | 'guess'(검거됐지만 제시어 맞힘) | 'caught'(시민 승리)
+function hostFinish(winner, reason, how){
+  const pt = POINTS, delta = {};
+  const add = (id, n) => { n = +n || 0; if (n) delta[id] = (delta[id] || 0) + n; };
+  if (winner === 'liar') add(H.liarId, how === 'guess' ? pt.guess : pt.escape);
+  else H.roundIds.forEach(id => { if (id !== H.liarId) add(id, pt.team); });
+  // 라이어를 정확히 지목한 사람은 승패와 관계없이 개인 점수 (마지막 투표 기준)
+  (H.voteDetail || []).forEach(v => { if (v.target === H.liarId && v.voter !== H.liarId) add(v.voter, pt.vote); });
+  Object.entries(delta).forEach(([id, n]) => { const p = H.players.find(x => x.id === id); if (p) p.score += n; });
+  H.result = { winner, reason, delta };
+  H.phase = 'end'; H.timerEnd = null; broadcast();
+}
+function hostLobby(){
+  H.players = H.players.filter(p => !p.left);
+  Object.assign(H, { phase: 'lobby', roundIds: [], order: [], speakIdx: 0, timerEnd: null, votes: {}, candidates: [], tally: null, voteDetail: null, tie: null, accused: null, guess: null, result: null });
+  H.players.forEach(p => p.roleMsg = null);
+  broadcast();
+}
+
+/* ----- 진행자 화면 ----- */
+
+/* ----- 사운드 (진행자 조작 + 자동 큐) ----- */
+const A = { key: null, speak: -1, votes: 0, fvotes: 0, guess: false, count: null, tEnd: null, sec: null, buzz: false };
+function sndUI(){
+  const b = byId('h-bgm'), s = byId('h-sfx'), ph = byId('h-phone'), v = byId('h-vol'); if (!b) return;
+  b.textContent = '🎵 배경음 ' + (SND.S.bgm ? 'ON' : 'OFF'); b.classList.toggle('off', !SND.S.bgm);
+  s.textContent = '🔊 효과음 ' + (SND.S.sfx ? 'ON' : 'OFF'); s.classList.toggle('off', !SND.S.sfx);
+  ph.textContent = '📱 참가자 폰 ' + (SND.S.phone ? 'ON' : 'OFF'); ph.classList.toggle('off', !SND.S.phone);
+  v.value = Math.round(SND.S.vol * 100);
+}
+function bindSnd(){
+  on('h-bgm', () => { SND.unlock(); SND.setBgm(!SND.S.bgm); sndUI(); });
+  on('h-sfx', () => { SND.unlock(); SND.setSfx(!SND.S.sfx); sndUI(); if (SND.S.sfx) SND.sfx('ding'); });
+  on('h-phone', () => { SND.setPhone(!SND.S.phone); sndUI(); broadcast(); toast(SND.S.phone ? '참가자 휴대폰에서도 효과음이 나요' : '참가자 휴대폰 효과음을 껐어요'); });
+  on('h-vol', e => SND.setVol(e.target.value / 100), 'oninput');
+  sndUI();
+}
+function timerSound(end){
+  if (end !== A.tEnd){ A.tEnd = end; A.sec = null; A.buzz = false; }
+  if (!end) return;
+  const left = end - Date.now();
+  if (left > 0 && left <= 10000){ const s = Math.ceil(left / 1000); if (s !== A.sec){ A.sec = s; SND.sfx('tick'); } }
+  else if (left <= 0 && !A.buzz){ A.buzz = true; SND.sfx('buzzer'); }
+}
+const LIAR_BGM = { lobby: 'jazz', speaking: 'think', discuss: 'tense', vote: 'suspense', tie: 'suspense', guess: 'heartbeat', end: null };
+function liarCue(ph, win){ return ({ speaking: ['start'], discuss: ['gong'], vote: ['alert'], tie: ['tie'], guess: ['caught'], end: [win === 'liar' ? 'liarwin' : 'fanfare'] })[ph] || []; }
+function hostAudio(){
+  const ph = H.phase, k = ph + '|' + H.round + '|' + H.voteSeq;
+  if (k !== A.key){ A.key = k; SND.bgm(LIAR_BGM[ph]); SND.cues(liarCue(ph, H.result && H.result.winner)); A.speak = H.speakIdx; A.votes = Object.keys(H.votes).length; }
+  else {
+    if (ph === 'speaking' && H.speakIdx !== A.speak){ A.speak = H.speakIdx; SND.sfx('next'); }
+    if (ph === 'vote'){ const c = Object.keys(H.votes).length; if (c > A.votes) SND.sfx('blip'); A.votes = c; }
+  }
+  if (ph === 'guess' && H.guess && !A.guess) SND.sfx('ding');
+  A.guess = !!H.guess;
+  const n = H.players.filter(p => p.online).length; if (A.count != null && n > A.count) SND.sfx('join'); A.count = n;
+}
+const PA = { key: null, turn: false };
+function playerAudio(s){
+  const k = s.phase + '|' + s.round + '|' + s.voteSeq;
+  if (k !== PA.key){ const play = PA.key !== null && s.phoneSfx; PA.key = k; if (play) SND.cues(liarCue(s.phase, s.result && s.result.winner)); }
+  const turn = s.phase === 'speaking' && s.order[s.speakIdx] === P.id;
+  if (turn && !PA.turn && s.phoneSfx) SND.sfx('next');
+  PA.turn = turn;
+}
+/* 진행자 전용 정보는 하단 바를 누르고 있는 동안만 보임 (화면을 같이 봐도 안전) */
+let SECRET = false;
+function setSecret(v){ if (SECRET === v) return; SECRET = v; renderHost(); }
+function bindSecret(){
+  const bar = byId('h-secretbar');
+  bar.onpointerdown = e => { if (!e.button) setSecret(true); };
+  bar.oncontextmenu = e => e.preventDefault();
+  bar.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); setSecret(true); } };
+  bar.onkeyup = bar.onblur = () => setSecret(false);
+  ['pointerup', 'pointercancel', 'blur'].forEach(n => window.addEventListener(n, () => setSecret(false)));
+}
+function buildHostSkeleton(){
+  H.built = true; H.mainKey = '';
+  SND.preload();   // 배경음악 파일은 진행자 화면에서만 불러옴
+  app.innerHTML = `<div id="h-root">
+    <header class="topbar">
+      <div class="brand"><svg viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12h44a4 4 0 0 1 4 4v24a4 4 0 0 1-4 4H30L18 54V44h-8a4 4 0 0 1-4-4V16a4 4 0 0 1 4-4z" stroke="#f5c518" stroke-width="3.5"/><path d="M13 29h8l3-7 5 15 4-20 4 18 3-6h11" stroke="#ff5a3c" stroke-width="3"/></svg>라이어 게임 <span class="tag">진행자</span></div>
+      <div class="top-right"><span class="muted small">방 코드</span><b class="code-pill">${H.code}</b><span class="snd"><button id="h-bgm" class="small-btn"></button><button id="h-sfx" class="small-btn"></button><input type="range" id="h-vol" min="0" max="100" title="볼륨"><button id="h-phone" class="small-btn" title="켜면 참가자 휴대폰에서도 효과음이 나요 (한 공간에서 할 때는 끄는 걸 추천)"></button></span><button id="h-qrbtn" class="small-btn">참가 QR</button></div>
+    </header>
+    <div class="host-grid">
+      <main id="h-main"></main>
+      <aside id="h-side">
+        <div class="card">
+          <div class="side-head"><h3>용의자 명단</h3><span id="h-count" class="muted small"></span></div>
+          <ul class="plist" id="h-plist"></ul>
+          <button id="h-resetscore" class="small-btn">점수 초기화</button>
+        </div>
+        <div class="card">
+          <div class="chat-head"><h3>채팅</h3><button id="h-chattoggle" class="small-btn"></button></div>
+          <div class="chatlog" id="h-chatlog"></div>
+          <div class="chat-form"><input id="h-chatin" maxlength="100" autocomplete="off" placeholder="진행자 공지 보내기"><button id="h-chatsend" class="small-btn">전송</button></div>
+          <button id="h-chatclear" class="small-btn" style="margin-top:8px">채팅 지우기</button>
+        </div>
+      </aside>
+    </div>
+    <div class="secretbar hidden" id="h-secretbar" role="button" tabindex="0" aria-label="누르고 있으면 라이어와 제시어가 보여요"></div>
+    <div class="modal hidden" id="h-modal"><div class="modal-box">
+      <div class="qr" id="h-modalqr"></div>
+      <div class="bigcode">${H.code}</div>
+      <div class="url">${esc(joinUrl(H.code))}</div>
+      <button id="h-modalclose" class="wide">닫기</button>
+    </div></div>
+  </div>`;
+  makeQR(byId('h-modalqr'), joinUrl(H.code));
+  bindSnd(); bindSecret();
+  on('h-qrbtn', () => byId('h-modal').classList.remove('hidden'));
+  on('h-modalclose', () => byId('h-modal').classList.add('hidden'));
+  byId('h-modal').onclick = e => { if (e.target.id === 'h-modal') byId('h-modal').classList.add('hidden'); };
+  on('h-resetscore', () => { if (confirm('모든 참가자의 점수를 0으로 만들까요?')){ H.players.forEach(p => p.score = 0); broadcast(); } });
+  on('h-chattoggle', () => hostSetChat(!H.chatOn));
+  on('h-chatclear', hostClearChat);
+  const hostSay = () => { const i = byId('h-chatin'), v = i.value.replace(/\s+/g, ' ').trim().slice(0, 100); if (!v) return; i.value = ''; hostChatPush('host', '진행자', v); };
+  on('h-chatsend', hostSay);
+  byId('h-chatin').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) hostSay(); };
+  renderHostChat();
+  byId('h-plist').onclick = e => { const b = e.target.closest('[data-kick]'); if (b) hostKick(b.dataset.kick); };
+  setInterval(hostBeat, 3000);
+  setInterval(hostTick, 250);
+}
+// 설명이 길어지면 끊지 않고 재촉만 함 (정한 시간, 그 뒤 10초마다 두 번 더)
+function speakTick(){
+  const el = byId('h-nudge'), lim = +H.settings.nudge || 0; if (!el) return;
+  const sec = Math.floor((Date.now() - (H.speakAt || Date.now())) / 1000), n = !lim || sec < lim ? 0 : Math.min(3, 1 + Math.floor((sec - lim) / 10));
+  el.textContent = n ? '⏰ 빨리! 빨리!' : lim ? `${sec}초째 설명 중` : '';
+  el.classList.toggle('over', n > 0);
+  if (n > (H.nudged || 0)){ H.nudged = n; SND.sfx('hurry'); broadcast(); }
+}
+function hostTick(){
+  if (H.phase === 'speaking') return speakTick();
+  const el = byId('h-timer'); if (!el || H.phase !== 'discuss') return;
+  if (!H.timerEnd){ el.textContent = '제한 없음'; el.classList.remove('over'); return; }
+  timerSound(H.timerEnd);
+  const left = H.timerEnd - Date.now();
+  el.textContent = left > 0 ? fmtTime(left) : '시간 종료!';
+  el.classList.toggle('over', left <= 10000);
+}
+
+function hostMainHtml(){
+  const ph = H.phase;
+  const ri = `<div class="round-info">라운드 <b>${H.round}</b> · 주제 <b>${esc(H.category)}</b> · ${H.roundMode === 'fool' ? '바보 라이어 모드' : '일반 모드'} · 참여 <b>${H.roundIds.length}</b>명</div>`;
+  const secret = `<div class="row"><button class="small-btn" id="h-abort">라운드 중단하고 대기실로</button></div>`;
+
+  if (ph === 'lobby'){
+    const catOpts = `<option value="__random">🎲 랜덤 주제 (매 라운드 바뀜)</option>` + Object.entries(CAT_GROUPS).map(([g, cs]) => `<optgroup label="${esc(g)}">${cs.map(c => `<option value="${esc(c)}">${esc(c)} (${WORDS[c].length})</option>`).join('')}</optgroup>`).join('') + `<option value="__custom">✏️ 직접 입력</option>`;
+    const fileWarn = location.protocol === 'file:' ? `<div class="warn">지금은 내 컴퓨터의 파일로 열려 있어서, 아래 참가 링크가 다른 기기에서는 열리지 않아요. GitHub Pages에 올린 주소로 접속해서 방을 만들어 주세요.</div>` : '';
+    return `${fileWarn}
+    <section class="card join-card">
+      <div class="qr" id="h-qr"></div>
+      <div class="join-info">
+        <div class="label">방 코드</div><div class="bigcode">${H.code}</div>
+        <div class="label">참가 주소 — QR을 찍거나 링크를 공유하세요</div>
+        <div class="url">${esc(joinUrl(H.code))}</div>
+        <button class="small-btn" id="h-copy">링크 복사</button>
+      </div>
+    </section>
+    <section class="card">
+      <h3>게임 설정</h3>
+      <label class="field"><span>주제</span><select id="s-cat">${catOpts}</select></label>
+      <div id="s-custom-wrap" class="${H.settings.cat === '__custom' ? '' : 'hidden'}">
+        <label class="field"><span>주제 이름 (참가자에게 보여짐)</span><input id="s-customname" maxlength="20" value="${esc(H.settings.customName)}"></label>
+        <label class="field"><span>단어 목록 — 쉼표나 줄바꿈으로 구분, 2개 이상</span><textarea id="s-custom" placeholder="예: 떡볶이, 순대, 어묵, 튀김">${esc(H.settings.custom)}</textarea></label>
+      </div>
+      <label class="field"><span>모드</span><select id="s-mode">
+        <option value="normal">일반 — 라이어는 제시어를 모름</option>
+        <option value="fool">바보 라이어 — 라이어도 다른 단어를 받음 (본인이 라이어인지 모름)</option>
+      </select></label>
+      <label class="field"><span>자유 토론 시간</span><select id="s-time">
+        <option value="60">1분</option><option value="120">2분</option><option value="180">3분</option><option value="300">5분</option><option value="0">제한 없음</option>
+      </select></label>
+      <label class="field"><span>설명 재촉 (끊지 않고 "빨리!" 소리만 나요)</span><select id="s-nudge"><option value="15">15초부터</option><option value="20">20초부터</option><option value="30">30초부터</option><option value="0">끄기</option></select></label>
+    </section>
+    <button class="btn-primary wide" id="h-start" style="padding:16px;font-size:18px">게임 시작</button>
+    <div class="muted small center" id="h-starthint" style="margin-top:8px"></div>
+    <div class="card small muted" style="margin-top:12px">진행 순서: 각자 제시어 확인 → 한 명씩 제시어 설명 → 자유 토론 → 투표 → (라이어 검거 시) 라이어가 제시어 맞히기<br>점수: 라이어 생존 +3 · 라이어가 검거 후 제시어 맞힘 +3 · 라이어를 정확히 지목한 사람 +1 · 시민 승리 시 라이어 제외 전원 +1</div>`;
+  }
+  if (ph === 'speaking') return `<section class="card center">${ri}
+      <div class="label">증언 중</div>
+      <div class="speaker" id="h-speaker"></div>
+      <div class="muted" id="h-sprog"></div>
+      <div class="nudge" id="h-nudge"></div>
+      <ol class="order" id="h-order"></ol>
+      <div class="row"><button id="h-prev">◀ 이전</button><button class="btn-primary" id="h-next">다음 사람 ▶</button></div>
+      <div class="row"><button class="small-btn" id="h-skipdisc">바로 자유 토론</button><button class="small-btn" id="h-skipvote">바로 투표</button></div>
+      ${secret}</section>`;
+  if (ph === 'discuss') return `<section class="card center">${ri}
+      <div class="label">심문 시간 · 자유 토론</div>
+      <div class="timer" id="h-timer"></div>
+      <div class="muted">누가 라이어인지 이야기 나눠 보세요</div>
+      <div class="row"><button id="h-plus">+30초</button><button class="btn-primary" id="h-tovote">투표 시작</button></div>
+      ${secret}</section>`;
+  if (ph === 'vote') return `<section class="card center">${ri}
+      <div class="label">용의자 지목 중 ${H.candidates.length < H.roundIds.length ? '(동점자 재투표)' : ''}</div>
+      <div class="bignum"><span id="h-vcount">0</span> / <span id="h-vtotal">0</span></div>
+      <div class="muted small">참가자들이 각자 휴대폰에서 투표하고 있어요</div>
+      <div class="chips" id="h-vwait"></div>
+      <button class="btn-primary wide" id="h-closevote">투표 마감 &amp; 결과 공개</button>
+      ${secret}</section>`;
+  if (ph === 'tie') return `<section class="card center">${ri}
+      <div class="result-title">동점!</div>
+      <div class="muted">${H.tie.map(id => esc(hn(id))).join(', ')}</div>
+      <div class="row"><button class="btn-primary" id="h-revote">동점자끼리 재투표</button><button id="h-tieliar">라이어 승리로 처리</button></div>
+      ${secret}</section>${tallyHtml(H.tally, H.voteDetail, H.players, null)}`;
+  if (ph === 'guess') return revealHtml(H.liarId, H.voteDetail, H.players, H.roundIds, null) + `<section class="card center">${ri}
+      <div class="stamp red">발 각</div><div class="ok-text">최다 지목자가 라이어였습니다!</div>
+      <div class="muted">마지막 기회 — 라이어가 제시어를 맞히면 라이어 승리</div>
+      <div class="guess-box" id="h-guess"></div>
+      <div class="row"><button class="btn-ok" id="h-correct">정답 인정 (라이어 승)</button><button class="btn-primary" id="h-wrong">오답 (시민 승)</button></div>
+      <div class="muted small" style="margin-top:8px">라이어가 말로 답해도 진행자가 직접 판정할 수 있어요</div>
+      ${secret}</section>${tallyHtml(H.tally, null, H.players, H.accused)}`;
+  if (ph === 'end') return resultHtml({ result: H.result, liarId: H.liarId, word: H.word, liarWord: H.liarWord, guess: H.guess }, H.players)
+      + `<div class="row" style="margin-bottom:12px"><button class="btn-primary" id="h-same">같은 주제로 한 판 더 (${esc(H.category)})</button><button class="btn-primary" id="h-again">랜덤 주제로 한 판 더</button><button id="h-newgame">새 게임 설정</button></div>`
+      + revealHtml(H.liarId, H.voteDetail, H.players, H.roundIds, null)
+      + tallyHtml(H.tally, null, H.players, H.accused);
+  return '';
+}
+function bindHostMain(){
+  if (H.phase === 'lobby'){
+    makeQR(byId('h-qr'), joinUrl(H.code));
+    on('h-copy', () => copyText(joinUrl(H.code)));
+    byId('s-cat').value = H.settings.cat;
+    byId('s-mode').value = H.settings.mode;
+    byId('s-time').value = String(H.settings.time);
+    byId('s-nudge').value = String(H.settings.nudge);
+    on('s-nudge', e => H.settings.nudge = +e.target.value, 'onchange');
+    on('s-cat', e => { H.settings.cat = e.target.value; byId('s-custom-wrap').classList.toggle('hidden', H.settings.cat !== '__custom'); }, 'onchange');
+    on('s-mode', e => H.settings.mode = e.target.value, 'onchange');
+    on('s-time', e => H.settings.time = +e.target.value, 'onchange');
+    on('s-custom', e => H.settings.custom = e.target.value, 'oninput');
+    on('s-customname', e => H.settings.customName = e.target.value, 'oninput');
+    on('h-start', () => hostStartRound());
+  }
+  on('h-abort', () => { if (confirm('이번 라운드를 중단하고 대기실로 갈까요? (점수 변동 없음)')) hostLobby(); });
+  on('h-prev', hostPrev); on('h-next', hostNext);
+  on('h-skipdisc', hostDiscuss); on('h-skipvote', () => hostStartVote());
+  on('h-plus', hostAddTime); on('h-tovote', () => hostStartVote());
+  on('h-closevote', () => {
+    const waiting = H.roundIds.filter(id => !H.votes[id] && (H.players.find(p => p.id === id) || {}).online).length;
+    if (waiting && !confirm(`아직 ${waiting}명이 투표하지 않았어요. 마감할까요?`)) return;
+    hostCloseVote();
+  });
+  on('h-revote', () => hostStartVote(H.tie));
+  on('h-tieliar', () => hostFinish('liar', '동점으로 라이어를 지목하지 못했어요.', 'escape'));
+  on('h-correct', () => hostFinish('liar', `라이어가 제시어 '${H.word}'를 맞혔어요!`, 'guess'));
+  on('h-wrong', () => hostFinish('citizen', '라이어 검거 성공! 제시어도 맞히지 못했어요.', 'caught'));
+  on('h-same', () => hostStartRound('same'));
+  on('h-again', () => hostStartRound('random'));
+  on('h-newgame', () => {
+    if (!confirm('점수를 모두 0으로 초기화하고 새 게임 설정 화면으로 갈까요?\n(점수를 이어가려면 취소하고 "한 판 더"를 누르세요)')) return;
+    H.players.forEach(p => p.score = 0); H.used = {}; hostLobby();
+  });
+}
+function renderHost(){
+  if (!H.built) return;
+  hostAudio();
+  const key = H.phase + '|' + H.round + '|' + H.voteSeq;
+  if (key !== H.mainKey){ H.mainKey = key; byId('h-main').innerHTML = hostMainHtml(); bindHostMain(); }
+  const ph = H.phase;
+  const onlineCount = H.players.filter(p => p.online).length;
+  if (ph === 'lobby'){
+    const b = byId('h-start'); if (b) b.disabled = onlineCount < MIN_PLAYERS;
+    const hint = byId('h-starthint');
+    if (hint) hint.textContent = onlineCount < MIN_PLAYERS ? `접속 중 ${onlineCount}명 · 최소 ${MIN_PLAYERS}명이 모이면 시작할 수 있어요` : `접속 중인 ${onlineCount}명으로 시작합니다`;
+  } else if (ph === 'speaking'){
+    byId('h-speaker').textContent = hn(H.order[H.speakIdx]);
+    byId('h-sprog').textContent = `${H.speakIdx + 1} / ${H.order.length}번째`;
+    byId('h-order').innerHTML = orderHtml(H.order, H.speakIdx, H.players);
+    byId('h-next').textContent = H.speakIdx < H.order.length - 1 ? '다음 사람 ▶' : '자유 토론 시작 ▶';
+    byId('h-prev').disabled = H.speakIdx === 0;
+  } else if (ph === 'discuss'){
+    hostTick();
+  } else if (ph === 'vote'){
+    const voters = H.roundIds.map(id => H.players.find(p => p.id === id)).filter(Boolean);
+    byId('h-vcount').textContent = voters.filter(p => H.votes[p.id]).length;
+    byId('h-vtotal').textContent = voters.filter(p => p.online || H.votes[p.id]).length;
+    const wait = voters.filter(p => !H.votes[p.id] && p.online);
+    byId('h-vwait').innerHTML = wait.length ? wait.map(p => `<span class="chip">⏳ ${esc(p.name)}</span>`).join('') : '<span class="chip">✅ 모두 투표 완료</span>';
+  } else if (ph === 'guess'){
+    byId('h-guess').innerHTML = H.guess
+      ? `라이어의 답: <b>${esc(H.guess)}</b><div class="small" style="margin-top:6px">자동 판정: ${norm(H.guess) === norm(H.word) ? '✅ 제시어와 일치' : '❌ 제시어와 다름'}</div>`
+      : '<span class="muted">라이어가 휴대폰에 답을 입력하는 중…</span>';
+  }
+  saveRoom();
+  // 하단 진행자 전용 바 (누르고 있는 동안만 내용을 넣음)
+  const bar = byId('h-secretbar'), inGame = ph !== 'lobby';
+  bar.classList.toggle('hidden', !inGame);
+  byId('h-root').classList.toggle('has-bar', inGame);
+  if (inGame) bar.innerHTML = !SECRET ? '<span class="sb-lock">🔒 진행자 전용 — 누르고 있는 동안만 라이어와 제시어가 보여요</span>' : `<span class="sb-tag">진행자 전용</span>`
+    + `<span class="sb-liar"><span class="sb-k">라이어</span><b>${esc(hn(H.liarId))}</b></span>`
+    + `<span class="sb-word"><span class="sb-k">제시어</span><b>${esc(H.word)}</b></span>`
+    + (H.liarWord ? `<span class="sb-word"><span class="sb-k">라이어 단어</span><b>${esc(H.liarWord)}</b></span>` : '');
+
+  const ct = byId('h-chattoggle');
+  ct.textContent = H.chatOn ? '💬 켜짐 · 끄기' : '🔇 꺼짐 · 켜기';
+  ct.className = 'small-btn ' + (H.chatOn ? 'btn-on' : 'btn-off');
+  // 참가자 목록
+  byId('h-count').textContent = `${onlineCount} 접속 / ${H.players.length}명 (최대 ${MAX_PLAYERS})`;
+  byId('h-plist').innerHTML = H.players.length ? H.players.map(p => {
+    let badge = '';
+    if (ph !== 'lobby' && !H.roundIds.includes(p.id)) badge = '<span class="badge">관전</span>';
+    else if (ph === 'vote') badge = H.votes[p.id] ? '<span class="badge ok">투표</span>' : '<span class="badge">대기</span>';
+    return `<li class="${p.online ? '' : 'off'}"><span class="dot ${p.online ? 'on' : ''}"></span><span class="pname">${esc(p.name)}</span>${badge}<span class="score">${p.score}</span>${ph === 'lobby' ? `<button class="x" data-kick="${p.id}" title="내보내기">✕</button>` : ''}</li>`;
+  }).join('') : '<li class="muted small">아직 아무도 없어요. QR이나 링크를 공유하세요!</li>';
+}
+
+/* ============================================================
+   참가자
+   ============================================================ */
+const P = {
+  peer: null, conn: null, code: '', name: '', id: null, joined: false, kicked: false, retries: 0, welcomeTimer: null,
+  state: null, roleMsg: null, revealed: false, myVote: null, voteSeq: -1, guessSent: null, timerEnd: null,
+  built: false, roleKey: '', mainKey: '', ticker: null, chat: [], lastChat: 0
+};
+function getToken(){
+  let t = store.get('liar_token');
+  if (!t){ t = Math.random().toString(36).slice(2) + Date.now().toString(36); store.set('liar_token', t); }
+  return t;
+}
+function psend(msg){ if (P.conn && P.conn.open){ try { P.conn.send(msg); } catch(e){} } }
+
+function playerJoin(code, name){
+  P.code = code; P.name = name; P.kicked = false; P.retries = 0;
+  if (!P.joined) renderConnecting('방에 연결하는 중...');
+  connectPlayer();
+}
+function connectPlayer(){
+  try { if (P.peer) P.peer.destroy(); } catch(e){}
+  P.conn = null;
+  const peer = new Peer(); P.peer = peer;
+  let settled = false;
+  const fail = reason => { if (settled) return; settled = true; clearTimeout(P.welcomeTimer); onPlayerConnFail(reason); };
+  clearTimeout(P.welcomeTimer);
+  P.welcomeTimer = setTimeout(() => fail('timeout'), 15000);
+  peer.on('open', () => {
+    const conn = peer.connect(PREFIX + P.code, { reliable: true, serialization: 'json' });
+    P.conn = conn;
+    conn.on('open', () => psend({ t: 'join', name: P.name, token: getToken() }));
+    conn.on('data', d => {
+      if (d && (d.t === 'welcome' || d.t === 'reject')){ settled = true; clearTimeout(P.welcomeTimer); }
+      onPlayerData(d);
+    });
+    conn.on('close', () => { if (P.conn === conn) onPlayerConnLost(); });
+    conn.on('error', () => {});
+  });
+  peer.on('error', err => {
+    if (err.type === 'peer-unavailable') fail('unavailable');
+    else if (['network','server-error','socket-error','socket-closed','browser-incompatible','webrtc','unavailable-id'].includes(err.type)) fail(err.type);
+  });
+}
+function onPlayerConnFail(reason){
+  if (P.kicked) return;
+  if (P.joined){ scheduleReconnect(); return; }
+  try { P.peer && P.peer.destroy(); } catch(e){}
+  const msg = reason === 'unavailable' ? '방을 찾을 수 없어요. 방 코드를 확인하거나, 진행자의 방이 열려 있는지 확인하세요.'
+    : reason === 'timeout' ? '연결 시간이 초과됐어요. 네트워크를 확인하고 다시 시도하세요.'
+    : '연결 오류가 발생했어요 (' + reason + '). 잠시 후 다시 시도하세요.';
+  store.del('liar_room');
+  renderHome(P.code, msg);
+}
+function onPlayerConnLost(){ if (P.kicked || !P.joined) return; scheduleReconnect(); }
+function scheduleReconnect(){
+  setConn(false);
+  P.retries++;
+  if (P.retries > 40){ const w = byId('p-connwarn'); if (w) w.innerHTML = '연결이 끊어졌어요. <button class="small-btn" onclick="P.retries=0;connectPlayer()">다시 연결</button>'; return; }
+  clearTimeout(P.recT); P.recT = setTimeout(() => { if (!P.kicked && P.joined) connectPlayer(); }, 2000);
+}
+function setConn(ok){
+  const d = byId('p-conn'); if (d) d.classList.toggle('on', ok);
+  const w = byId('p-connwarn'); if (w){ w.classList.toggle('hidden', ok); if (!ok) w.textContent = '연결이 끊어졌어요. 다시 연결하는 중…'; }
+}
+function onPlayerData(d){
+  if (!d || typeof d !== 'object') return;
+  P.seen = Date.now();
+  if (d.t === 'hb'){ P.hb = true; return; }
+  if (d.t === 'welcome'){
+    P.id = d.id; P.name = d.name; P.joined = true; P.retries = 0; keepAwake(); psend({ t: 'ping' });
+    store.set('liar_room', P.code); store.set('liar_name', P.name);
+    if (!P.built) buildPlayerSkeleton();
+    setConn(true);
+  } else if (d.t === 'reject'){
+    const c = P.conn; P.conn = null; P.joined = false;
+    try { c && c.close(); P.peer && P.peer.destroy(); } catch(e){}
+    store.del('liar_room');
+    P.built = false;
+    renderHome(P.code, d.reason);
+  } else if (d.t === 'kicked'){
+    P.kicked = true; P.joined = false; P.built = false;
+    try { P.peer && P.peer.destroy(); } catch(e){}
+    store.del('liar_room');
+    app.innerHTML = `<div class="home"><div class="logo">🚪</div><div class="card center"><div>진행자가 방에서 내보냈어요.</div><button class="wide" style="margin-top:12px" id="k-home">처음으로</button></div></div>`;
+    on('k-home', () => renderHome(''));
+  } else if (d.t === 'chat'){
+    P.chat.push(d); if (P.chat.length > 100) P.chat.shift(); fillChatLog(byId('p-chatlog'), P.chat, P.id);
+  } else if (d.t === 'chatlog'){
+    P.chat = Array.isArray(d.list) ? d.list.slice(-100) : []; fillChatLog(byId('p-chatlog'), P.chat, P.id);
+  } else if (d.t === 'chatclear'){
+    P.chat = []; fillChatLog(byId('p-chatlog'), P.chat, P.id);
+  } else if (d.t === 'role'){
+    P.roleMsg = d; P.revealed = false; renderPlayer();
+  } else if (d.t === 'state'){
+    P.state = d;
+    if (d.voteSeq !== P.voteSeq){ P.voteSeq = d.voteSeq; P.myVote = null; }
+    P.timerEnd = d.timerLeft != null ? Date.now() + d.timerLeft : null;
+    renderPlayer();
+  }
+}
+/* ----- 개인 메모장: 이 기기에만 저장되고 진행자·다른 참가자에게 전송되지 않음 ----- */
+const MEMO_PRE = 'liar_memo_';
+const memoKey = () => MEMO_PRE + P.code + '_' + P.name;
+function bindMemo(){
+  const el = byId('p-memo');
+  try {
+    Object.keys(localStorage).forEach(k => { if (k.startsWith(MEMO_PRE) && !k.startsWith(MEMO_PRE + P.code + '_')) localStorage.removeItem(k); });   // 지난 방 메모 정리
+    el.value = localStorage.getItem(memoKey()) || '';
+  } catch(e){}
+  const save = () => { try { localStorage.setItem(memoKey(), el.value); } catch(e){} };
+  el.oninput = save;
+  on('p-memoclear', () => { if (el.value && confirm('메모를 모두 지울까요?')){ el.value = ''; save(); } });
+}
+const PC = window.matchMedia('(min-width:900px) and (pointer:fine)');   // PC 가로 배치 조건 (CSS와 같은 값)
+function buildPlayerSkeleton(){
+  P.built = true; P.roleKey = ''; P.mainKey = '';
+  app.innerHTML = `<div class="player" id="p-root">
+    <header class="topbar">
+      <div class="brand"><span class="dot on" id="p-conn" style="display:inline-block;margin-right:6px;vertical-align:middle"></span>${esc(P.name)}</div>
+      <div class="muted small">방 ${esc(P.code)} · <b id="p-score" style="color:var(--hl)">0</b>점</div>
+    </header>
+    <div class="conn-warn hidden" id="p-connwarn"></div>
+    <div class="pcol pc-l">
+    <details class="card memo" open><summary>내 메모장</summary>
+      <textarea id="p-memo" maxlength="3000" autocomplete="off" aria-label="내 메모장" placeholder="예: 민수 — 설명이 너무 두루뭉술함"></textarea>
+      <div class="memo-foot"><span class="muted small">나만 볼 수 있어요 · 자동 저장</span><button class="small-btn" id="p-memoclear">지우기</button></div>
+    </details>
+    </div>
+    <div class="pcol pc-m">
+    <div id="p-role"></div>
+    <div id="p-main"></div>
+    </div>
+    <div class="pcol pc-r">
+    <div class="card hidden" id="p-chat">
+      <h3>채팅</h3>
+      <div class="chatlog" id="p-chatlog"></div>
+      <div class="chat-form"><input id="p-chatin" maxlength="100" autocomplete="off" enterkeyhint="send" placeholder="메시지 입력"><button id="p-chatsend" class="small-btn">전송</button></div>
+    </div>
+    <details class="card" id="p-people" ${PC.matches ? 'open' : ''}><summary>용의자 명단 <span id="p-count"></span>명</summary><ul class="plist-player" id="p-list"></ul>
+      <button class="small-btn" id="p-leave" style="margin-top:12px">방 나가기</button></details>
+    </div>
+  </div>`;
+  bindMemo();
+  on('p-leave', () => {
+    if (!confirm('방에서 나갈까요?')) return;
+    psend({ t: 'leave' });
+    P.kicked = true; P.joined = false; P.built = false;
+    { const old = P.peer; P.peer = P.conn = null; setTimeout(() => { try { old && old.destroy(); } catch(e){} }, 400); }
+    store.del('liar_room'); renderHome('');
+  });
+  const say = () => {
+    const i = byId('p-chatin'), v = i.value.replace(/\s+/g, ' ').trim().slice(0, 100); if (!v) return;
+    if (Date.now() - P.lastChat < 700) return toast('너무 빨라요. 잠시 후 보내 주세요');
+    P.lastChat = Date.now(); psend({ t: 'chat', text: v }); i.value = '';
+  };
+  on('p-chatsend', say);
+  byId('p-chatin').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) say(); };
+  fillChatLog(byId('p-chatlog'), P.chat, P.id);
+  if (!P.ticker) P.ticker = setInterval(playerTick, 250);
+  renderPlayer();
+}
+function playerTick(){
+  const el = byId('p-timer'); if (!el) return;
+  if (!P.timerEnd){ el.textContent = '제한 없음'; return; }
+  const left = P.timerEnd - Date.now();
+  el.textContent = left > 0 ? fmtTime(left) : '시간 종료!';
+  el.classList.toggle('over', left <= 10000);
+}
+function roleHtml(s, inRound){
+  if (s.phase === 'lobby') return `<div class="card center"><div class="label">대기 중</div><div style="font-family:var(--display);font-size:22px">진행자가 게임을 시작하길 기다리는 중…</div></div>`;
+  if (!inRound) return `<div class="card center muted">이번 라운드는 관전 중이에요. 다음 라운드부터 참여합니다.</div>`;
+  const r = P.roleMsg;
+  if (!r || r.round !== s.round) return `<div class="card center muted">제시어 받는 중…</div>`;
+  let inner;
+  if (!P.revealed) inner = `<div class="reveal-hint">눌러서 내 제시어 확인</div><div class="muted small">주변 사람이 보지 않게 확인하세요</div>`;
+  else if (r.word === null) inner = `<div class="stamp">LIAR</div><div class="role-liar">당신이 라이어입니다</div><div class="muted small">다른 사람들의 설명을 듣고 제시어를 추리하세요. 들키지 마세요!</div><div class="muted small" style="margin-top:10px">다시 누르면 가려집니다</div>`;
+  else inner = `<div class="muted small">제시어</div><div class="role-word ${r.word.length > 9 ? 'long' : ''}">${esc(r.word)}</div><div class="muted small">다시 누르면 가려집니다</div>`;
+  return `<button class="role-card ${P.revealed ? 'open' : ''}" id="p-rolebtn"><span class="classified">기밀</span><div class="role-cat">주제 · <b style="color:var(--text)">${esc(r.category)}</b></div>${inner}</button>`;
+}
+function playerMainHtml(s, me, inRound){
+  const L = s.players;
+  const rIds = L.filter(p => p.inRound).map(p => p.id);
+  switch (s.phase){
+    case 'lobby': return `<div class="card center"><div class="label">참가자</div><div class="bignum"><span id="p-lobbycount">0</span> <span class="muted" style="font-size:20px">/ ${MAX_PLAYERS}</span></div></div>`;
+    case 'speaking': return `<div class="card center"><div class="label">증언 중</div><div class="speaker" id="p-speaker"></div><div class="nudge" id="p-nudge"></div><div id="p-myturn"></div></div>
+      <div class="card center"><div class="label">증언 순서</div><ol class="order" id="p-order"></ol></div>`;
+    case 'discuss': return `<div class="card center"><div class="label">심문 시간 · 자유 토론</div><div class="timer" id="p-timer"></div><div class="muted">누가 라이어인지 이야기 나눠 보세요</div></div>`;
+    case 'vote': {
+      if (!inRound) return `<div class="card center muted">투표가 진행 중이에요 (관전 중)</div>`;
+      const cands = s.candidates.filter(id => id !== P.id);
+      const re = s.candidates.length < L.filter(p => p.inRound).length;
+      return `<div class="card"><h3>라이어로 의심되는 사람을 지목하세요</h3>${re ? '<div class="muted small">동점자 재투표</div>' : ''}
+        <div class="vote-grid">${cands.map(id => `<button class="vbtn" data-vote="${id}">${esc(nmFrom(L, id))}</button>`).join('')}</div>
+        <div class="muted small center" id="p-votestatus" style="margin-top:10px"></div></div>`;
+    }
+    case 'tie': return `<div class="card center"><div class="result-title">동점!</div><div class="muted">진행자의 결정을 기다리는 중이에요</div></div>${tallyHtml(s.tally, s.voteDetail, L, null)}`;
+    case 'guess': {
+      const submitted = s.guess || (P.guessSent && P.guessSent.round === s.round ? P.guessSent.text : null);
+      if (P.id === s.liarId){
+        if (submitted) return `<div class="card center"><div class="label">제출한 답</div><div class="big answer">${esc(submitted)}</div><div class="muted small" style="margin-top:8px">진행자의 판정을 기다리는 중…</div></div>` + revealHtml(s.liarId, s.voteDetail, L, rIds, P.id);
+        return `<div class="card center"><div class="stamp red">발 각</div><div class="role-liar" style="font-size:24px;color:#e0474f">정체가 들통났습니다</div>
+          <div>${s.mode === 'fool' ? '사실 당신이 <b>바보 라이어</b>였어요. 받은 단어는 다른 단어였답니다.<br>' : ''}마지막 기회! 제시어를 맞히면 라이어가 이겨요.</div>
+          <input id="p-guess" maxlength="30" placeholder="제시어 입력" style="margin-top:12px;text-align:center;font-size:18px">
+          <button class="btn-primary wide" id="p-guessbtn" style="margin-top:8px">제출</button></div>` + revealHtml(s.liarId, s.voteDetail, L, rIds, P.id);
+      }
+      return revealHtml(s.liarId, s.voteDetail, L, rIds, P.id) + `<div class="card center"><div class="stamp red">발 각</div><div class="ok-text">최다 지목자가 라이어였습니다!</div>
+        <div class="muted" style="margin-top:6px">${submitted ? `라이어의 답: <b style="color:var(--text)">${esc(submitted)}</b> — 진행자 판정 중` : '마지막 기회 — 라이어가 제시어를 맞히는 중…'}</div></div>${tallyHtml(s.tally, null, L, s.accused)}`;
+    }
+    case 'end': return resultHtml(s, L) + revealHtml(s.liarId, s.voteDetail, L, rIds, P.id) + tallyHtml(s.tally, null, L, s.accused) + `<div class="muted small center">진행자가 다음 라운드를 시작하길 기다리는 중…</div>`;
+  }
+  return '';
+}
+function bindPlayerMain(s){
+  document.querySelectorAll('[data-vote]').forEach(b => b.onclick = () => {
+    P.myVote = b.dataset.vote; psend({ t: 'vote', target: P.myVote }); updatePlayerMain(P.state);
+  });
+  const submit = () => {
+    const v = byId('p-guess').value.trim(); if (!v) return;
+    psend({ t: 'guess', text: v }); P.guessSent = { round: s.round, text: v }; P.mainKey = ''; renderPlayer();
+  };
+  on('p-guessbtn', submit);
+  const g = byId('p-guess'); if (g) g.onkeydown = e => { if (e.key === 'Enter') submit(); };
+}
+function updatePlayerMain(s){
+  const L = s.players;
+  if (s.phase === 'lobby'){ const c = byId('p-lobbycount'); if (c) c.textContent = L.length; }
+  if (s.phase === 'speaking'){
+    const cur = s.order[s.speakIdx];
+    byId('p-speaker').textContent = nmFrom(L, cur);
+    byId('p-myturn').innerHTML = cur === P.id ? '<div class="myturn">당신의 증언 차례 — 제시어를 한 문장으로 설명하세요<br><span class="small" style="font-weight:400">너무 쉽게 말하면 라이어가 눈치채요</span></div>' : '';
+    byId('p-order').innerHTML = orderHtml(s.order, s.speakIdx, L);
+    const nk = s.speakIdx + '|' + (s.nudged || 0), ne = byId('p-nudge');
+    if (P.nudgeK !== nk || !ne.textContent){
+      ne.textContent = s.nudged ? '⏰ 빨리! 빨리!' : ''; ne.classList.toggle('over', !!s.nudged);
+      if (s.nudged && P.nudgeK !== nk && cur === P.id && navigator.vibrate) try { navigator.vibrate([80, 60, 80]); } catch(e){}
+      if (s.nudged && P.nudgeK !== nk && s.phoneSfx) SND.sfx('hurry');
+      P.nudgeK = nk;
+    }
+  }
+  if (s.phase === 'discuss') playerTick();
+  if (s.phase === 'vote'){
+    document.querySelectorAll('[data-vote]').forEach(b => b.classList.toggle('sel', b.dataset.vote === P.myVote));
+    const st = byId('p-votestatus'), me = L.find(p => p.id === P.id);
+    if (st) st.textContent = P.myVote ? `${nmFrom(L, P.myVote)}님에게 투표했어요 · 마감 전까지 바꿀 수 있어요` : (me && me.voted ? '투표 완료 · 다시 눌러서 바꿀 수 있어요' : '아직 투표하지 않았어요');
+  }
+}
+function renderPlayer(){
+  const s = P.state; if (!s || !P.built) return;
+  playerAudio(s);
+  const me = s.players.find(p => p.id === P.id);
+  byId('p-score').textContent = me ? me.score : 0;
+  const inRound = !!(me && me.inRound && s.phase !== 'lobby');
+  const rk = s.phase === 'lobby' ? 'lobby' : inRound ? 'r' + (P.roleMsg ? P.roleMsg.round : '?') + '-' + s.round + (P.revealed ? 'o' : 'c') : 'spec' + s.round;
+  if (rk !== P.roleKey){
+    P.roleKey = rk; byId('p-role').innerHTML = roleHtml(s, inRound);
+    on('p-rolebtn', () => { P.revealed = !P.revealed; renderPlayer(); });
+  }
+  const gk = s.phase === 'guess' ? (s.guess ? 'g' : P.guessSent && P.guessSent.round === s.round ? 's' : 'n') : '';
+  const mk = [s.phase, s.round, s.voteSeq, gk, inRound ? 'i' : 's', s.phase === 'vote' ? s.candidates.join(',') : ''].join('|');
+  if (mk !== P.mainKey){ P.mainKey = mk; byId('p-main').innerHTML = playerMainHtml(s, me, inRound); bindPlayerMain(s); }
+  updatePlayerMain(s);
+  byId('p-chat').classList.toggle('hidden', !s.chatOn);
+  byId('p-count').textContent = s.players.length;
+  byId('p-list').innerHTML = s.players.map(p => `<li class="${p.id === P.id ? 'me' : ''} ${p.online ? '' : 'off'}">${esc(p.name)} · ${p.score}점</li>`).join('');
+}
+
+/* ---------------- 화면 꺼짐 방지 ---------------- */
+let wakeL = null;
+async function keepAwake(){
+  if (wakeL || document.visibilityState !== 'visible' || !(H.code || P.joined)) return;
+  try { if (navigator.wakeLock){ wakeL = await navigator.wakeLock.request('screen'); wakeL.addEventListener('release', () => { wakeL = null; }); } } catch(e){ wakeL = null; }
+}
+document.addEventListener('pointerdown', keepAwake);
+
+/* ---------------- 방 저장 · 이어하기 (진행자가 새로고침해도 방이 살아남) ---------------- */
+const ROOM_KEY = 'liar_host_room', ROOM_KEEP = 2 * 3600 * 1000;   // 2시간까지 이어하기 가능
+const ROOM_SKIP = ['peer', 'conn', 'built', 'mainKey', 'sim', 'simTimer', 'aim', 'banner', 'cvS', 'dpr', 'beat'];
+function saveRoom(){
+  if (!H.code || H.phase === 'move') return;   // 돌이 움직이는 중에는 직전 상태를 그대로 둠
+  try { localStorage.setItem(ROOM_KEY, JSON.stringify({ at: Date.now(), H: JSON.parse(JSON.stringify(H, (k, v) => ROOM_SKIP.includes(k) ? undefined : v)) })); store.set(ROOM_KEY, H.code); } catch(e){}
+}
+function savedRoom(){
+  try { const s = JSON.parse(localStorage.getItem(ROOM_KEY) || 'null'); return s && s.H && s.H.code && s.H.players.length && Date.now() - s.at < ROOM_KEEP ? s : null; } catch(e){ return null; }
+}
+const reloaded = () => { try { return performance.getEntriesByType('navigation')[0].type === 'reload'; } catch(e){ return false; } };
+
+/* ---------------- 접속 확인: 20초 동안 소식이 없으면 끊긴 것으로 봄 ---------------- */
+const LOST_MS = 20000;
+function hostBeat(){
+  const t = Date.now(), gap = t - (H.beat || t); H.beat = t; let ch = false;
+  H.players.forEach(p => {
+    if (!p.conn || !p.hb) return;
+    if (gap > 8000){ p.seen = t; return; }   // 진행자 PC가 잠들었다 깬 경우
+    if (p.online && t - p.seen > LOST_MS){ p.online = false; p.offAt = t; ch = true; }
+  });
+  if (ch) broadcast();
+}
+function hostLeave(p){
+  const c = p.conn; p.conn = null; p.online = false; p.offAt = Date.now();
+  if (H.phase !== 'lobby' && H.roundIds.includes(p.id)) p.left = true; else H.players = H.players.filter(x => x !== p);   // 게임 중이면 끝난 뒤 명단에서 지움
+  setTimeout(() => { try { c && c.close(); } catch(e){} }, 300);
+  broadcast();
+}
+function playerBeat(){
+  const t = Date.now(), gap = t - (P.beat || t); P.beat = t;
+  if (!P.joined || !P.conn || !P.conn.open) return;
+  psend({ t: 'ping' });
+  if (gap > 8000){ P.seen = t; return; }
+  if (P.hb && t - P.seen > LOST_MS) dropConn();
+}
+function dropConn(){ const c = P.conn; P.conn = null; try { c && c.close(); } catch(e){} scheduleReconnect(); }
+setInterval(playerBeat, 4000);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  keepAwake();
+  if (!P.joined || !P.hb || !P.conn) return;   // 휴대폰을 다시 켰을 때 연결이 살아 있는지 바로 확인
+  const at = Date.now(), c = P.conn; psend({ t: 'ping' });
+  setTimeout(() => { if (P.joined && P.conn === c && P.seen < at) dropConn(); }, 3500);
+});
+
+/* ---------------- 시작 ---------------- */
+(function init(){
+  const room = (new URLSearchParams(location.search).get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
+  // 새로고침한 참가자는 같은 방으로 자동 재입장
+  if (room && store.get('liar_room') === room && store.get('liar_name') && typeof Peer !== 'undefined') playerJoin(room, store.get('liar_name'));
+  else if (!room && reloaded() && savedRoom() && store.get(ROOM_KEY) === savedRoom().H.code && typeof Peer !== 'undefined') startHost(savedRoom());
+  else renderHome(room);
+})();
+</script>
+</body>
+</html>
